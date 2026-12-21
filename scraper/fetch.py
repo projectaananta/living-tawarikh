@@ -11,7 +11,7 @@ SUBSTACKS = {"baaz": ("Baaz", "https://www.baaznews.org"),
              "ramblings": ("Ramblings of a Sikh", "https://ramblingsofasikh.substack.com")}
 MONTHS = "January February March April May June July August September October November December".split()
 
-def get(url, tries=5):
+def get(url, tries=7):
     for t in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -20,7 +20,7 @@ def get(url, tries=5):
         except Exception as e:
             code = getattr(e, "code", None)
             if code == 404: return None
-            time.sleep(5 * (t + 1))
+            time.sleep(min(60, 8 * (t + 1)))
     print("giving up:", url, file=sys.stderr); return None
 
 def substack(key):
@@ -107,7 +107,7 @@ def sdl_page(url):
     v = re.search(r"\b(Misleading|Weaponized|False|Unsupported|Verified|Accurate)\b", desc)
     im = re.search(r'property="og:image" content="([^"]+)"', pg)
     return {"source": "sdl", "source_name": "Sikh Disinformation Lab", "url": url, "title": t, "subtitle": desc,
-            "date": date, "type": "investigation", "paid": False, "image": im.group(1) if im else "https://sikhdisinfolab.ca/opengraph-image",
+            "date": date, "type": "investigation", "paid": False, "image": "" if (not im or im.group(1).endswith("/opengraph-image")) else im.group(1),
             "tags": [v.group(1)] if v else [], "author": "", "_text": desc}
 
 YEAR = re.compile(r"\b(1[4-9]\d\d|20[0-2]\d)\b")
@@ -119,7 +119,7 @@ def main():
     seen_review = {r["url"] for r in json.loads((DATA / "review.json").read_text())} if (DATA / "review.json").exists() else set()
     posts = dict(old)
     for key in SUBSTACKS:
-        got = substack(key); print(key, len(got))
+        got = substack(key); print(key, len(got)); time.sleep(15)
         for p in got:
             if p["url"]: posts[p["url"]] = {**old.get(p["url"], {}), **p}
     sm = get("https://sikhri.org/sitemap.xml") or ""
@@ -156,7 +156,7 @@ def main():
         if yrs and not first_run:
             review.append({"url": u, "title": p["title"], "source": p["source_name"], "date": p["date"], "years": yrs[:12], "status": "new"})
     out = sorted(posts.values(), key=lambda p: (p.get("date") or "", p["url"]), reverse=True)
-    pf.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    pf.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     (DATA / "review.json").write_text(json.dumps(review, ensure_ascii=False, indent=1))
     (DATA / "meta.json").write_text(json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "counts": {k: sum(1 for p in out if p["source"] == k) for k in ("baaz", "ramblings", "sikhri", "livforum", "sdl")}}, indent=1))
     print("total", len(out), "review", len(review))
