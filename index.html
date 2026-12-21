@@ -771,6 +771,13 @@
   });
 
 
+
+  // swipe between profiles in the codex card
+  (function(){ const el = $('codex-detail'); if(!el) return; let x0=0,y0=0;
+    el.addEventListener('touchstart', e => { if(e.touches.length===1){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; } }, {passive:true});
+    el.addEventListener('touchend', e => { const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0;
+      if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ const b=$(dx<0?'cd-next':'cd-prev'); if(b && b.onclick) b.onclick(); } }, {passive:true});
+  })();
   // ================= LATEST (daily feed from the sources) =================
   let latestBuilt = false;
   async function buildLatest(){
@@ -789,7 +796,11 @@
       const list = posts.filter(p => on.has(p.source) && (!q || [p.title,p.subtitle,p.author,(p.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
       const upd = meta && meta.updated ? ' · updated ' + new Date(meta.updated).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
       $('lt-meta').textContent = list.length + ' pieces' + upd;
-      $('lt-list').innerHTML = list.slice(0, shown).map(p => '<li class="lt-item"><time datetime="'+esc(p.date)+'">'+esc(p.date)+'</time><div><h3><span class="lt-src">'+esc(NAMES[p.source]||p.source)+'</span><a href="'+(/^https:\/\//.test(p.url)?esc(p.url):'#')+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></h3>'+(p.subtitle?'<p>'+esc(p.subtitle)+'</p>':'')+(p.author?'<p>'+esc(p.author)+((p.tags||[]).length?' · '+esc(p.tags.join(', ')):'')+'</p>':'')+'</div></li>').join('');
+      $('lt-list').innerHTML = list.slice(0, shown).map(p => {
+        const img = p.image ? '<img loading="lazy" decoding="async" src="'+esc(p.image)+'" alt="">' : '<div class="lt-noimg" aria-hidden="true">'+esc((NAMES[p.source]||'').slice(0,1))+'</div>';
+        const href = /^https:\/\//.test(p.url) ? esc(p.url) : '#';
+        return '<li class="lt-tile"><a href="'+href+'" target="_blank" rel="noopener"><div class="lt-img">'+img+'<div class="lt-hover">'+(p.subtitle?esc(p.subtitle):'Read on '+esc(NAMES[p.source]||''))+'</div></div><div class="lt-body"><span class="lt-src">'+esc(NAMES[p.source]||p.source)+'</span><time datetime="'+esc(p.date)+'">'+esc(p.date)+'</time><h3>'+esc(p.title)+'</h3>'+(p.author?'<p>'+esc(p.author)+'</p>':'')+'</div></a></li>';
+      }).join('');
       $('lt-more').hidden = list.length <= shown;
     }
     draw();

@@ -35,7 +35,7 @@ def substack(key):
                 "url": p.get("canonical_url"), "title": (p.get("title") or "").strip(),
                 "subtitle": (p.get("subtitle") or p.get("description") or "").strip(),
                 "date": (p.get("post_date") or "")[:10], "type": p.get("type"),
-                "paid": p.get("audience") == "only_paid",
+                "paid": p.get("audience") == "only_paid", "image": p.get("cover_image") or "",
                 "tags": sorted({t.get("name") for t in (p.get("postTags") or []) if t.get("name")}),
                 "author": ", ".join(b.get("name", "") for b in (p.get("publishedBylines") or []) if b.get("name"))})
         nxt = j.get("nextCursor") if isinstance(j, dict) else None
@@ -65,10 +65,11 @@ def sikhri_page(url):
     else:
         tag = author = ""
     m = re.search(r'name="description" content="([^"]*)"', pg)
+    im = re.search(r'content="([^"]+)" property="og:image"', pg) or re.search(r'property="og:image" content="([^"]+)"', pg)
     text = " ".join(lines)
     return {"source": "sikhri", "source_name": "SikhRI", "url": url, "title": title,
             "subtitle": html.unescape(m.group(1)) if m else "", "date": date, "type": "article",
-            "paid": False, "tags": [tag] if tag and tag != "No items found." else [], "author": author, "_text": text}
+            "paid": False, "image": html.unescape(im.group(1)) if im else "", "tags": [tag] if tag and tag != "No items found." else [], "author": author, "_text": text}
 
 YEAR = re.compile(r"\b(1[4-9]\d\d|20[0-2]\d)\b")
 
@@ -84,7 +85,7 @@ def main():
             if p["url"]: posts[p["url"]] = {**old.get(p["url"], {}), **p}
     sm = get("https://sikhri.org/sitemap.xml") or ""
     urls = sorted(set(re.findall(r"<loc>(https://sikhri\.org/articles/[^<]+)</loc>", sm)))
-    new = [u for u in urls if u not in old]
+    new = [u for u in urls if u not in old or not old[u].get("image")]
     print("sikhri", len(urls), "new", len(new))
     texts = {}
     for u in new:
