@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIRASAT — A Sikh History Chronicle</title>
+<meta name="description" content="An interactive chronicle of Sikh history from Guru Nanak Sahib (1469) to the global diaspora (2026) — timeline, map, and biographical codex, synthesized from the SikhRI and Baaz News archives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
+<!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
+     the timeline-data.json fetch) whenever timeline.css or timeline-data.json
+     changes, otherwise browsers keep serving the previously cached copy. -->
+<link rel="preload" href="timeline-data.json?v=lt13" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt13">
+</head>
+<body>
+<div class="frame">
+
+  <div class="chrome">
+    <div class="brand">
+      <div class="glyph" aria-hidden="true">&#9772;</div>
+      <div>
+        <span class="name">Living Tawarikh</span><br>
+        <span class="sub">A Sikh History Chronicle &middot; 1469 &ndash; 2026</span>
+      </div>
+    </div>
+    <nav class="chrome-right">
+      <a href="https://projectaananta.github.io/">&#8592; Project Aananta</a>
+      <a href="https://github.com/projectaananta/living-tawarikh">Source</a>
+    </nav>
+  </div>
+
+  <div class="masthead">
+    <div class="eyebrow">Chronicle</div>
+    <h1 id="tl-title">A Sikh History Chronicle</h1>
+    <p id="tl-intro"></p>
+  </div>
+
+  <div class="tabbar" id="tabbar" role="tablist">
+    <button class="tab active" data-view="timeline" role="tab"><span class="tnum">01</span>Timeline</button>
+    <button class="tab" data-view="codex" role="tab"><span class="tnum">02</span>Codex</button>
+    <button class="tab" data-view="index" role="tab"><span class="tnum">03</span>Index</button>
+    <button class="tab" data-view="dossier" role="tab"><span class="tnum">04</span>Dossier</button>
+    <button class="tab" data-view="factcheck" role="tab"><span class="tnum">05</span>Fact Check</button>
+    <button class="tab" data-view="latest" role="tab"><span class="tnum">06</span>Latest</button>
+    <div class="tab-indicator" id="tab-indicator"></div>
+  </div>
+
+  <!-- ============ SEARCH (global) ============ -->
+  <div class="searchwrap">
+    <div class="searchbar">
+      <span class="s-icon" aria-hidden="true">&#9906;</span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search events, people, places, years, articles&hellip;" aria-label="Search the chronicle"
+             aria-expanded="false" aria-controls="q-results" role="combobox">
+      <kbd class="s-kbd">/</kbd>
+      <button class="s-clear" id="q-clear" aria-label="Clear search" hidden>&#10005;</button>
+    </div>
+    <div class="q-results" id="q-results" role="listbox" hidden></div>
+  </div>
+
+  <!-- ============ TIMELINE VIEW ============ -->
+  <section class="view active" id="view-timeline">
+    <div class="band" id="band">
+      <div class="lbl">
+        <span>Memory Stream</span>
+        <div class="stream-opts">
+          <div class="seg" id="density" role="group" aria-label="How much of the record to show">
+            <button type="button" data-density="major" aria-pressed="false">Major only</button>
+            <button type="button" data-density="all" class="on" aria-pressed="true">Everything</button>
+          </div>
+          <div class="srcpick">
+            <button type="button" class="tog" id="src-toggle" aria-expanded="false" aria-controls="src-panel">
+              <span class="dot" aria-hidden="true"></span><span id="src-label">Sources</span>
+            </button>
+            <div class="src-panel" id="src-panel" hidden>
+              <div class="sp-head">Whose account do you want to read?</div>
+              <div id="src-list"></div>
+              <div class="sp-foot">
+                <button type="button" data-all="1">Show all</button>
+                <button type="button" data-all="0">Hide all</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      <div class="band-scroll" id="band-scroll"><div class="band-track" id="band-track"></div></div>
+    </div>
+
+    <nav class="seqs" id="seqs" aria-label="Sequences"></nav>
+    <div class="dna" id="dna">
+      <div class="dna-label" id="dna-label" aria-live="polite">
+        <div class="dl-seq">Sequence <b id="dl-seq">1</b><span id="dl-era"></span></div>
+        <div class="dl-mem">Memory <b id="dl-mem">1</b><small id="dl-of"></small></div>
+        <div class="dl-band"><span class="dl-diamond" aria-hidden="true"></span><div class="dl-title"><span id="dl-head"></span><span id="dl-place"></span></div></div>
+      </div>
+      <div class="dna-scroll" id="dna-scroll"><canvas id="dna-canvas" aria-label="Timeline helix. Each segment is an era, each diamond an event." role="img"></canvas></div>
+      <div class="dna-tip" id="dna-tip" hidden></div>
+      <div class="dna-bar"><span class="dna-logo"><span class="dna-dia" aria-hidden="true">&#9670;</span>DNA</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Browse</span><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Sequence</span><span><kbd>/</kbd> Search</span></div>
+    </div>
+
+    <div class="chrono" id="chrono" aria-label="Every memory from 1469 to today">
+      <div class="chrono-head"><span>Chronology</span><b id="chrono-year"></b><small id="chrono-count"></small></div>
+      <div class="chrono-scroll"><div class="chrono-track" id="chrono-track"></div></div>
+      <div class="chrono-tip" id="chrono-tip" hidden></div>
+    </div>
+
+    <div class="stage">
+      <nav class="rail" id="rail" aria-label="Eras">
+        <div class="rail-title"><span class="khanda">&#9772;</span> Eras</div>
+      </nav>
+
+      <article class="slide" id="slide" aria-live="polite">
+        <div class="sync-bar" id="sync-bar"></div>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <div class="slide-content" id="slide-content">
+          <div class="slide-head anim-item">
+            <div class="slide-date" id="s-date"></div>
+            <div class="slide-meta"><span id="s-era"></span><span class="cat" id="s-cat"></span></div>
+          </div>
+          <h2 id="s-headline" class="anim-item"></h2>
+          <div class="slide-body anim-item">
+            <div class="slide-text">
+              <div class="slide-place" id="s-place" hidden><span class="pin">&#9670;</span><span id="s-place-text"></span></div>
+              <button type="button" class="parent-crumb" id="s-parent" hidden></button>
+              <p id="s-text"></p>
+              <div class="subevents" id="s-subs" hidden></div>
+              <div class="related-people" id="s-people"></div>
+              <div class="sources" id="s-sources"></div>
+            </div>
+            <figure class="figure">
+              <div class="imgwrap" id="s-imgwrap"></div>
+              <figcaption id="s-figcap" hidden></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="slide-nav">
+          <button class="navbtn" id="btn-prev" aria-label="Previous event">&#8592; Previous<small id="prev-label"></small></button>
+          <div class="slide-pos" id="s-pos"></div>
+          <button class="navbtn" id="btn-next" style="text-align:right" aria-label="Next event">Next &#8594;<small id="next-label"></small></button>
+        </div>
+        <div class="swipe-hint"><span class="arw">&#8592;</span> Swipe to move between memories <span class="arw">&#8594;</span></div>
+      </article>
+
+      <aside class="side">
+        <div class="era-card" id="era-card">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="eyebrow">Current Era</div>
+          <h3 id="ec-name"></h3>
+          <div class="span" id="ec-span"></div>
+          <p id="ec-desc"></p>
+          <div class="memcount" id="ec-count"></div>
+        </div>
+        <div class="filters">
+          <div class="lbl">Filter by theme</div>
+          <div id="chips"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ FACT CHECK VIEW ============ -->
+  <section class="view" id="view-factcheck" aria-label="Fact check">
+    <div class="fc-intro">
+      <p>The false stories told about Sikhs most often, ranked by how many times the <a href="https://sikhdisinfolab.ca" target="_blank" rel="noopener">Sikh Disinformation Lab</a> has caught each one in the news and on social media. Each card says what the claim is, how to spot it, and links to the Lab's evidence.</p>
+    </div>
+    <ol class="fc-list" id="fc-list"></ol>
+  </section>
+
+  <!-- ============ LATEST VIEW ============ -->
+  <section class="view" id="view-latest" aria-label="Latest from the sources">
+    <div class="lt-bar">
+      <input id="lt-q" type="search" autocomplete="off" placeholder="Search every Baaz, SikhRI and Ramblings, Liv Forum and Disinformation Lab piece&hellip;" aria-label="Search the sources">
+      <div class="lt-chips" id="lt-chips" role="group" aria-label="Filter by source"></div>
+    </div>
+    <p class="lt-meta" id="lt-meta"></p>
+    <ol class="lt-list" id="lt-list"></ol>
+    <button type="button" class="lt-more" id="lt-more" hidden>Show more</button>
+  </section>
+
+  <!-- ============ CODEX VIEW ============ -->
+  <section class="view" id="view-codex">
+    <div class="codex-bar">
+      <div class="cx-cats" id="cx-cats" role="group" aria-label="Filter profiles by category"></div>
+      <div class="cx-find">
+        <input id="cx-q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Filter by name or role&hellip;" aria-label="Filter profiles">
+        <button type="button" id="cx-clear" aria-label="Clear filter" hidden>&#10005;</button>
+      </div>
+    </div>
+    <p class="cx-note" id="cx-note"></p>
+    <div class="codex-grid" id="codex-grid"></div>
+    <div class="q-empty" id="cx-empty" hidden>No profile matches that.</div>
+  </section>
+
+  <!-- ============ DOSSIER VIEW ============ -->
+  <section class="view" id="view-dossier">
+    <div class="dossier-intro">
+      <p>Works cited throughout this chronicle. Open a work to see every entry drawn from it, in date order; open an entry to read it.</p>
+    </div>
+    <div class="dossier-controls">
+      <button type="button" id="dw-expand-all">Expand all</button>
+      <button type="button" id="dw-collapse-all">Collapse all</button>
+    </div>
+    <div class="dossier-nav" id="dossier-nav"></div>
+    <div id="dossier-body"></div>
+  </section>
+
+  <!-- ============ INDEX VIEW ============ -->
+  <section class="view" id="view-index">
+    <div class="ix-meta" id="ix-meta" aria-live="polite"></div>
+    <div class="indexview">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Era</th></tr></thead>
+        <tbody id="list-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      Built from the <a href="https://sikhri.org" target="_blank" rel="noopener">Sikh Research Institute</a> and
+      <a href="https://www.baaznews.org" target="_blank" rel="noopener">Baaz News</a> archives, plus <a href="https://ramblingsofasikh.substack.com" target="_blank" rel="noopener">Ramblings of a Sikh</a>, <a href="https://livforum.org" target="_blank" rel="noopener">Liv Forum</a> and the <a href="https://sikhdisinfolab.ca" target="_blank" rel="noopener">Sikh Disinformation Lab</a>.
+      Timeline data model follows the <a href="https://timeline.knightlab.com" target="_blank" rel="noopener">Knightlab TimelineJS</a> JSON format.
+    </div>
+    <div class="f-links">
+      <a href="https://projectaananta.github.io/">Project Aananta</a>
+    </div>
+  </footer>
+</div>
+
+<!-- person bio modal -->
+<div class="codex-modal" id="codex-modal">
+  <div class="codex-card-detail" id="codex-detail" role="dialog" aria-modal="true" aria-labelledby="cd-name">
+    <button class="cd-close" id="cd-close" aria-label="Close">&#10005;</button>
+    <div class="cd-portrait" id="cd-portrait"></div>
+    <div class="cd-body">
+      <div class="cd-head">
+        <span class="cd-cat" id="cd-cat"></span>
+        <a class="cd-anchor" id="cd-anchor" href="#" title="Copy a link to this profile">#</a>
+      </div>
+      <div class="cd-name" id="cd-name"></div>
+      <div class="cd-field" id="cd-years"></div>
+      <div class="cd-field" id="cd-profession"></div>
+      <div class="cd-bio" id="cd-bio"></div>
+      <div class="cd-related" id="cd-related-wrap" hidden>
+        <div class="lbl">Appears In</div>
+        <div class="related-people" id="cd-related"></div>
+      </div>
+    </div>
+    <div class="cd-nav">
+      <button type="button" id="cd-prev">&#8592; <span></span></button>
+      <div class="cd-pos" id="cd-pos"></div>
+      <button type="button" id="cd-next"><span></span> &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- gallery lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lb-close" aria-label="Close gallery">&#10005;</button>
+  <div class="lightbox-inner">
+    <div class="lightbox-imgwrap" id="lb-imgwrap"></div>
+    <div class="lightbox-cap" id="lb-cap"></div>
+    <div class="lightbox-nav">
+      <button class="lb-arrow" id="lb-prev" aria-label="Previous image">&#8592;</button>
+      <div class="lb-counter" id="lb-counter"></div>
+      <button class="lb-arrow" id="lb-next" aria-label="Next image">&#8594;</button>
+    </div>
+    <div class="lb-thumbs" id="lb-thumbs"></div>
+  </div>
+</div>
+
+
+<script>
+(async function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  var dnaHook = null; const hooks = [];
+
+  let DATA;
+  try {
+    const res = await fetch('timeline-data.json?v=lt13');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    DATA = await res.json();
+  } catch (err) {
+    const local = location.protocol === 'file:';
+    $('tl-intro').innerHTML = local
+      ? 'This page loads its data from <code>timeline-data.json</code>, which browsers block over <code>file://</code>. '
+        + 'Serve the folder over HTTP instead &mdash; e.g. <code>python3 -m http.server</code> &mdash; then open '
+        + '<code>http://localhost:8000/timeline.html</code>.'
+      : 'Could not load <code>timeline-data.json</code> (' + String(err.message || err) + '). Please reload the page.';
+    $('tl-intro').style.color = '#E9A13B';
+    return;
+  }
+
+  const eras = DATA.eras;
+  const events = DATA.events;
+  const persons = DATA.persons || [];
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eraName = e => e.text.headline;
+  const eraOf = ev => eras.find(er => eraName(er) === ev.group) || eras[eras.length-1];
+
+  // Build an <img> that walks a source chain: requested size -> full -> Special:FilePath.
+  // Wikimedia refuses to upscale, so a thumb wider than the original 404s; the
+  // Special:FilePath fallback always resolves. Locally-hosted images fall back to
+  // their original remote URL if the local copy has not been fetched yet.
+  function makeImg(im, size, alt, onFail){
+    const img = document.createElement('img');
+    img.alt = alt || im.caption || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    const chain = [];
+    if (size === 'thumb' && im.thumb) chain.push(im.thumb);
+    if (im.url) chain.push(im.url);
+    if (im.fallback) chain.push(im.fallback);
+    if (im.tip) chain.push(im.tip);
+    let i = 0;
+    img.addEventListener('error', () => {
+      if (++i < chain.length) { img.src = chain[i]; return; }
+      img.style.display = 'none';
+      if (onFail) onFail();
+    });
+    if (chain.length) img.src = chain[0];
+    else if (onFail) onFail();
+    return img;
+  }
+
+  // ---------- cited-work hover card ----------
+  const references = DATA.references || {};
+  const refCard = document.createElement('div');
+  refCard.className = 'refcard';
+  document.body.appendChild(refCard);
+  let refHideTimer = null;
+
+  function showRefCard(anchor, refId){
+    const r = references[refId];
+    if (!r) return;
+    clearTimeout(refHideTimer);
+    const meta = [r.publisher, r.year].filter(Boolean).join(' · ');
+    refCard.classList.toggle('no-cover', !r.cover && !r.cover_fallback);
+    refCard.innerHTML =
+        '<div class="rc-cover"><div class="rc-noimg">&#9636;</div></div>'
+      + '<div>'
+      +   (r.type ? '<span class="rc-type">' + esc(r.type) + '</span>' : '')
+      +   '<div class="rc-title">' + esc(r.title) + '</div>'
+      +   (r.author ? '<div class="rc-author">' + esc(r.author) + '</div>' : '')
+      +   (meta ? '<div class="rc-meta">' + esc(meta) + '</div>' : '')
+      +   (r.detail ? '<div class="rc-meta">' + esc(r.detail) + '</div>' : '')
+      +   (r.note ? '<div class="rc-note">' + esc(r.note) + '</div>' : '')
+      +   (r.url ? '<div class="rc-go">Click to open &#8599;</div>'
+                  : '<div class="rc-go off">No online copy &mdash; cited in print</div>')
+      + '</div>';
+    if (r.cover || r.cover_fallback){
+      const box = refCard.querySelector('.rc-cover');
+      const img = makeImg({ url: r.cover || r.cover_fallback, fallback: r.cover_fallback },
+                          'full', r.title, () => {});
+      box.insertBefore(img, box.firstChild);
+    }
+    refCard.classList.add('show');
+
+    // position beside the chip, flipping when it would leave the viewport
+    const a = anchor.getBoundingClientRect();
+    const c = refCard.getBoundingClientRect();
+    const pad = 10;
+    let left = a.left;
+    let top  = a.bottom + 8;
+    if (left + c.width > innerWidth - pad)  left = Math.max(pad, innerWidth - c.width - pad);
+    if (top + c.height > innerHeight - pad) top  = Math.max(pad, a.top - c.height - 8);
+    refCard.style.left = left + 'px';
+    refCard.style.top  = top + 'px';
+  }
+  function hideRefCard(){ refHideTimer = setTimeout(() => refCard.classList.remove('show'), 90); }
+  // Immediate, unconditional teardown. Needed because re-rendering the slide
+  // destroys the anchor the pointer was over, so its mouseleave never fires and
+  // the card would otherwise stay pinned on screen over the next event's text.
+  function killRefCard(){ clearTimeout(refHideTimer); refCard.classList.remove('show'); }
+
+  function attachRef(anchor, refId){
+    if (!references[refId]) return;
+    anchor.classList.add('has-ref');
+    anchor.addEventListener('mouseenter', () => showRefCard(anchor, refId));
+    anchor.addEventListener('focus',      () => showRefCard(anchor, refId));
+    anchor.addEventListener('mouseleave', hideRefCard);
+    anchor.addEventListener('blur',       hideRefCard);
+  }
+  addEventListener('scroll', () => refCard.classList.remove('show'), true);
+
+  const personByName = new Map(persons.map(p => [p.name, p]));
+  function findPerson(name){
+    if (personByName.has(name)) return personByName.get(name);
+    const lname = name.toLowerCase();
+    return persons.find(p => p.name.toLowerCase() === lname || p.name.toLowerCase().includes(lname) || lname.includes(p.name.toLowerCase()));
+  }
+
+  // ================= MASTHEAD =================
+  $('tl-title').textContent = 'Living Tawarikh';
+  $('tl-intro').textContent = 'Sikh history from Guru Nanak in 1469 to this week. Built from SikhRI, Baaz, Ramblings of a Sikh, Liv Forum and the Sikh Disinformation Lab, with new writing from all five added every day.';
+  document.title = "Living Tawarikh: " + DATA.title.text.headline;
+
+  // ================= TAB SWITCHER =================
+  const tabbar = $('tabbar');
+  const tabIndicator = $('tab-indicator');
+  let currentView = 'timeline';
+  function placeIndicator(btn){
+    tabIndicator.style.width = btn.offsetWidth + 'px';
+    tabIndicator.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+  }
+  function setView(name){
+    if (typeof killRefCard === 'function') killRefCard();
+    currentView = name;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    const btn = document.querySelector('.tab[data-view="' + name + '"]');
+    if (btn) placeIndicator(btn);
+    if (name === 'latest' && !latestBuilt) buildLatest();
+    if (name === 'factcheck' && !fcBuilt) buildFactCheck();
+    if (name === 'codex' && !codexBuilt) buildCodex();
+    if (name === 'dossier' && !dossierBuilt) buildDossier();
+  }
+  tabbar.addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    // .tab-out is a real link to another page and carries no data-view
+    if (btn && btn.dataset.view) setView(btn.dataset.view);
+  });
+  window.addEventListener('resize', () => { const b = document.querySelector('.tab.active'); if (b) placeIndicator(b); });
+
+  // ================= TIMELINE STATE =================
+  let cur = 0;
+  let activeCats = new Set();
+  const cats = [...new Set(events.map(e => e.category))].sort();
+
+  // ---- reading preferences, remembered between visits ----
+  // Two dials, both defaulting to the fullest view so nothing is hidden from a
+  // first-time reader: how much of the record is in play, and whether each
+  // entry shows its citations inline.
+  const PREFS = 'virasat.prefs.v2';
+  const outlets = DATA.outlets || [];
+  const allOn = () => { const o = {}; outlets.forEach(x => o[x.id] = true); return o; };
+  const prefs = Object.assign({ density: 'all', outlets: allOn() }, (() => {
+    try { return JSON.parse(localStorage.getItem(PREFS)) || {}; } catch (e) { return {}; }
+  })());
+  // a source set added after someone's last visit defaults to on rather than
+  // silently disappearing from their view
+  outlets.forEach(o => { if (!(o.id in prefs.outlets)) prefs.outlets[o.id] = true; });
+  const outletOn = s => prefs.outlets[s.outlet] !== false;
+  const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} };
+
+  const idxOf = {};
+  events.forEach((e,i) => { idxOf[e.unique_id] = i; });
+  const isMajor = e => e.tier !== 'detail';
+  const childrenOf = {};
+  events.forEach(e => { if (e.parent) (childrenOf[e.parent] = childrenOf[e.parent] || []).push(e.unique_id); });
+
+  // The event being read is always in the visible set. Filtering someone off
+  // the entry they are looking at - by arriving on a deep link, or by flipping
+  // a switch - is disorienting, so the filters narrow what is around it
+  // instead of moving them.
+  const passes = i => (!activeCats.size || activeCats.has(events[i].category))
+                   && (prefs.density === 'all' || isMajor(events[i]));
+  const visible = () => {
+    const v = events.map((e,i)=>i).filter(i => passes(i) || i === cur);
+    return v.length ? v : events.map((e,i)=>i);
+  };
+
+  const rail = $('rail');
+  eras.forEach(er => {
+    const n = eraName(er);
+    const short = n.replace(/\s*\(.*\)/,'');
+    const count = events.filter(ev => ev.group === n).length;
+    const b = document.createElement('button');
+    b.className = 'era-stop'; b.type = 'button'; b.dataset.era = n;
+    b.innerHTML = '<span class="years">' + esc(er.start_date.year + ' – ' + er.end_date.year + ' CE') + '</span>'
+                + '<span class="ename">' + esc(short) + '</span>'
+                + '<span class="count">' + count + ' memories</span>';
+    b.addEventListener('click', () => {
+      const idx = events.findIndex(ev => ev.group === n && (!activeCats.size || activeCats.has(ev.category)));
+      if (idx >= 0) goTo(idx);
+    });
+    rail.appendChild(b);
+  });
+
+  const track = $('band-track');
+  const tickEls = [];
+  eras.forEach(er => {
+    const n = eraName(er);
+    const idxs = events.map((e,i)=>i).filter(i => events[i].group === n);
+    if (!idxs.length) return;
+    const seg = document.createElement('div');
+    seg.className = 'band-era';
+    seg.innerHTML = '<span class="bl">' + esc(n.replace(/\s*\(.*\)/,'')) + ' <span style="opacity:.6">' + er.start_date.year + '–' + er.end_date.year + '</span></span>';
+    const ticks = document.createElement('div');
+    ticks.className = 'ticks';
+    idxs.forEach(i => {
+      const ev = events[i];
+      const t = document.createElement('button');
+      t.className = 'tick' + (isMajor(ev) ? ' major' : '');
+      t.type = 'button';
+      t.dataset.idx = i;
+      t.dataset.tip = ev.display_date + ' — ' + ev.text.headline;
+      t.setAttribute('aria-label', ev.display_date + ': ' + ev.text.headline);
+      t.addEventListener('click', () => goTo(i));
+      ticks.appendChild(t);
+      tickEls[i] = t;
+    });
+    seg.appendChild(ticks);
+    track.appendChild(seg);
+  });
+
+  const chipsBox = $('chips');
+  cats.forEach(c => {
+    const chip = document.createElement('button');
+    chip.className = 'chip'; chip.type = 'button'; chip.textContent = c;
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => {
+      if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c);
+      chip.classList.toggle('on');
+      chip.setAttribute('aria-pressed', chip.classList.contains('on') ? 'true' : 'false');
+      applyFilter();
+    });
+    chipsBox.appendChild(chip);
+  });
+  function applyFilter(){
+    const vis = new Set(visible());
+    events.forEach((e,i) => { if (tickEls[i]) tickEls[i].classList.toggle('dim', !vis.has(i)); });
+    buildIndex();
+    if (!vis.has(cur) && vis.size) go(visible()[0]);
+    else { render(false); if (dnaHook) dnaHook.sync(); hooks.forEach(f => f(true)); }
+  }
+
+  // ---- density: major events only, or the whole record ----
+  const densityBox = $('density');
+  const paintDensity = () => {
+    densityBox.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.density === prefs.density;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+  densityBox.addEventListener('click', e => {
+    const b = e.target.closest('button[data-density]');
+    if (!b || b.dataset.density === prefs.density) return;
+    prefs.density = b.dataset.density;
+    savePrefs(); paintDensity(); applyFilter();
+  });
+  paintDensity();
+
+  // ---- sources: choose which outlets to read ----
+  // Nearly half the record rests on SikhRI and a quarter on Baaz, so "show the
+  // sources" is really a question about whose account you are reading. The
+  // switches are per outlet, and an entry always says when something is hidden.
+  const srcBtn = $('src-toggle'), srcPanel = $('src-panel'), srcList = $('src-list');
+  let citeOpen = false;                 // per-entry reveal, reset on navigation
+
+  outlets.forEach(o => {
+    const row = document.createElement('button');
+    row.type = 'button'; row.className = 'sp-row'; row.dataset.outlet = o.id;
+    row.innerHTML = '<span class="box" aria-hidden="true"></span>'
+      + '<span class="sp-txt"><b>' + esc(o.name) + '</b>'
+      + '<small>' + esc(o.note) + '</small></span>'
+      + '<span class="sp-n">' + o.count + '</span>';
+    row.addEventListener('click', () => {
+      prefs.outlets[o.id] = !outletOn({ outlet: o.id });
+      citeOpen = false; savePrefs(); paintSrc(); render(false);
+    });
+    srcList.appendChild(row);
+  });
+  srcPanel.querySelectorAll('.sp-foot button').forEach(b => {
+    b.addEventListener('click', () => {
+      const on = b.dataset.all === '1';
+      outlets.forEach(o => prefs.outlets[o.id] = on);
+      citeOpen = false; savePrefs(); paintSrc(); render(false);
+    });
+  });
+
+  function paintSrc(){
+    const on = outlets.filter(o => outletOn({ outlet: o.id }));
+    srcList.querySelectorAll('.sp-row').forEach(r => {
+      const yes = outletOn({ outlet: r.dataset.outlet });
+      r.classList.toggle('on', yes);
+      r.setAttribute('aria-pressed', yes ? 'true' : 'false');
+    });
+    srcBtn.classList.toggle('on', on.length > 0);
+    srcBtn.classList.toggle('partial', on.length > 0 && on.length < outlets.length);
+    $('src-label').textContent =
+        on.length === outlets.length ? 'All sources'
+      : on.length === 0              ? 'Sources hidden'
+      : on.length === 1              ? on[0].name
+      :                                on.length + ' of ' + outlets.length + ' sources';
+  }
+  const openSrc = v => {
+    srcPanel.hidden = !v;
+    srcBtn.setAttribute('aria-expanded', v ? 'true' : 'false');
+  };
+  srcBtn.addEventListener('click', () => openSrc(srcPanel.hidden));
+  document.addEventListener('click', e => {
+    if (!srcPanel.hidden && !e.target.closest('.srcpick')) openSrc(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !srcPanel.hidden){ openSrc(false); srcBtn.focus(); }
+  });
+  paintSrc();
+
+  const listBody = $('list-body');
+  function buildIndex(){
+    const vis = visible();
+    listBody.innerHTML = '';
+    vis.forEach(i => {
+      const ev = events[i];
+      const tr = document.createElement('tr');
+      tr.tabIndex = 0;
+      // a sub-event is indented under the event it belongs to, so the table
+      // reads as a hierarchy rather than 157 equal rows
+      const sub = ev.parent && vis.includes(idxOf[ev.parent]);
+      tr.className = isMajor(ev) ? 'row-major' : 'row-detail';
+      tr.innerHTML = '<td class="yr">' + esc(ev.display_date) + '</td>'
+        + '<td class="hl' + (sub ? ' nested' : '') + '">'
+        + (sub ? '<span class="branch" aria-hidden="true">&#8627;</span>' : '')
+        + esc(ev.text.headline) + '</td>'
+        + '<td class="er">' + esc(ev.group.replace(/\s*\(.*\)/,'')) + '</td>';
+      const open = () => goTo(i);
+      tr.addEventListener('click', open);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      listBody.appendChild(tr);
+    });
+
+    // say how many entries are on screen, and never let a filter quietly
+    // shorten the record without saying so
+    const meta = $('ix-meta');
+    if (meta){
+      const hidden = events.length - vis.length;
+      const majors = vis.filter(i => isMajor(events[i])).length;
+      meta.innerHTML = '<span><b>' + vis.length + '</b> '
+        + (vis.length === 1 ? 'entry' : 'entries') + '</span>'
+        + '<span><b>' + majors + '</b> major</span>'
+        + '<span>1469 &ndash; 2026</span>'
+        + (hidden ? '<span class="ix-hid">' + hidden + ' hidden by your filters</span>' : '');
+    }
+  }
+
+  function render(withTransition){
+    killRefCard();
+    const ev = events[cur];
+    const er = eraOf(ev);
+    const content = $('slide-content');
+    const slide = $('slide');
+
+    if (withTransition){
+      const bar = $('sync-bar');
+      bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run');
+      slide.classList.add('flash');
+      setTimeout(() => slide.classList.remove('flash'), 350);
+      content.classList.remove('trans'); void content.offsetWidth; content.classList.add('trans');
+    }
+
+    $('s-date').textContent = ev.display_date;
+    $('s-era').textContent = ev.group.replace(/\s*\(.*\)/,'');
+    $('s-cat').textContent = ev.category;
+    $('s-headline').textContent = ev.text.headline;
+    $('s-text').textContent = ev.text.text;
+
+    const placeEl = $('s-place');
+    if (ev.location && ev.location.place){
+      placeEl.hidden = false;
+      $('s-place-text').textContent = ev.location.place;
+    } else { placeEl.hidden = true; }
+
+    const peopleBox = $('s-people');
+    peopleBox.innerHTML = '';
+    const related = persons.filter(p => (p.related_events||[]).includes(ev.unique_id));
+    related.forEach(p => {
+      const tag = document.createElement('button');
+      tag.className = 'ptag'; tag.type = 'button'; tag.textContent = p.name;
+      tag.addEventListener('click', () => { setView('codex'); openPerson(p.name); });
+      peopleBox.appendChild(tag);
+    });
+
+    // ---- where this entry sits in the record ----
+    const crumb = $('s-parent');
+    const par = ev.parent && events[idxOf[ev.parent]];
+    if (par){
+      crumb.hidden = false;
+      crumb.innerHTML = '<span class="arw" aria-hidden="true">&#8598;</span>Part of <b>' + esc(par.text.headline) + '</b>';
+      crumb.onclick = () => goTo(idxOf[ev.parent]);
+    } else { crumb.hidden = true; crumb.onclick = null; }
+
+    const subs = $('s-subs');
+    subs.innerHTML = '';
+    const kids = (childrenOf[ev.unique_id] || []).filter(id => id in idxOf);
+    if (kids.length){
+      subs.hidden = false;
+      const l = document.createElement('div');
+      l.className = 'lbl';
+      l.textContent = 'Also in this thread — ' + kids.length + (kids.length === 1 ? ' entry' : ' entries');
+      subs.appendChild(l);
+      kids.forEach(id => {
+        const k = events[idxOf[id]];
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'subtag';
+        b.innerHTML = '<span class="d">' + esc(k.display_date) + '</span>' + esc(k.text.headline);
+        b.addEventListener('click', () => goTo(idxOf[id]));
+        subs.appendChild(b);
+      });
+    } else { subs.hidden = true; }
+
+    // ---- citations ----
+    const src = $('s-sources');
+    src.innerHTML = '';
+    const list = ev.sources || [];
+    if (list.length){
+      const shown  = citeOpen ? list : list.filter(outletOn);
+      const hidden = list.length - shown.length;
+      if (shown.length){
+        const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = 'Sources';
+        src.appendChild(lbl);
+        shown.forEach(s => {
+          // A print work with no online copy is still a citation - it just is
+          // not a link. Rendering it as one would promise a page that is not there.
+          const a = document.createElement(s.url ? 'a' : 'span');
+          if (s.url){
+            // Prefer the Perma.cc capture. Small outlets go down, and one of the
+            // ones this chronicle leans on has been the target of a documented
+            // campaign to get its reporting deleted. The live URL stays visible
+            // in the tooltip so the original is never hidden.
+            a.href = s.perma || s.url;
+            a.target = '_blank'; a.rel = 'noopener';
+            a.dataset.live = s.url;
+            if (s.perma){ a.classList.add('archived'); a.title = 'Archived copy · original: ' + s.url; }
+          }
+          else a.className = 'offline';
+          a.textContent = s.title.length > 60 ? s.title.slice(0,57) + '…' : s.title;
+          if (s.ref) attachRef(a, s.ref);
+          src.appendChild(a);
+        });
+      }
+      // Never let a filter make an entry look better-sourced, or less sourced,
+      // than it is: say what is being held back and offer it in one click.
+      if (hidden){
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cite-peek';
+        b.textContent = hidden + (hidden === 1 ? ' source' : ' sources') + ' hidden by your filter — show';
+        b.addEventListener('click', () => { citeOpen = true; render(false); });
+        src.appendChild(b);
+      }
+    }
+
+    const wrap = $('s-imgwrap'), cap = $('s-figcap');
+    wrap.innerHTML = ''; cap.hidden = true; cap.innerHTML = '';
+    if (ev.media && ev.media.url){
+      wrap.style.setProperty('--bg', ev.media.tip ? 'url("' + ev.media.tip + '")' : 'none');
+      const img = makeImg(ev.media, 'full', ev.media.caption || ev.text.headline,
+                          () => { wrap.innerHTML = placeholder(); cap.hidden = true; });
+      wrap.appendChild(img);
+      if (ev.media.caption || ev.media.credit){
+        cap.hidden = false;
+        cap.innerHTML = esc(ev.media.caption || '') + (ev.media.credit ? '<span class="credit">' + esc(ev.media.credit) + '</span>' : '');
+      }
+    } else {
+      wrap.innerHTML = placeholder();
+    }
+
+    const vis = visible();
+    const vi = vis.indexOf(cur);
+    const prev = vi > 0 ? vis[vi-1] : null;
+    const next = vi < vis.length-1 ? vis[vi+1] : null;
+    $('btn-prev').disabled = prev === null;
+    $('btn-next').disabled = next === null;
+    $('prev-label').textContent = prev !== null ? events[prev].display_date + ' · ' + events[prev].text.headline : '';
+    $('next-label').textContent = next !== null ? events[next].display_date + ' · ' + events[next].text.headline : '';
+    $('s-pos').textContent = 'MEMORY ' + (vi+1) + ' / ' + vis.length;
+
+    $('ec-name').textContent = eraName(er).replace(/\s*\(.*\)/,'');
+    $('ec-span').textContent = er.start_date.year + ' – ' + er.end_date.year + ' CE';
+    $('ec-desc').textContent = er.description || '';
+    const eraCount = events.filter(e => e.group === ev.group).length;
+    $('ec-count').textContent = eraCount + ' memories in this era';
+
+    document.querySelectorAll('.era-stop').forEach(b => b.classList.toggle('active', b.dataset.era === ev.group));
+    tickEls.forEach((t,i) => { if (t) t.classList.toggle('cur', i === cur); });
+    if (tickEls[cur]) tickEls[cur].scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
+
+    if (history.replaceState) history.replaceState(null, '', '#' + ev.unique_id);
+  }
+  const placeholder = () => '<div class="placeholder"><span class="khanda">&#9772;</span>No archival image<br>for this memory</div>';
+
+  function go(i, withTransition){
+    cur = i;
+    citeOpen = false;              // a per-entry reveal does not follow you
+    render(withTransition !== false);
+    if (dnaHook) dnaHook.sync();
+    hooks.forEach(f => f());
+  }
+  $('btn-prev').addEventListener('click', () => { const v = visible(), vi = v.indexOf(cur); if (vi > 0) go(v[vi-1]); });
+  $('btn-next').addEventListener('click', () => { const v = visible(), vi = v.indexOf(cur); if (vi < v.length-1) go(v[vi+1]); });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea') || currentView !== 'timeline') return;
+    const v = visible(), vi = v.indexOf(cur);
+    if (e.key === 'ArrowLeft'  && vi > 0)          { e.preventDefault(); go(v[vi-1]); }
+    if (e.key === 'ArrowRight' && vi < v.length-1) { e.preventDefault(); go(v[vi+1]); }
+    if (e.key === 'Home' && v.length)              { e.preventDefault(); go(v[0]); }
+    if (e.key === 'End'  && v.length)              { e.preventDefault(); go(v[v.length-1]); }
+  });
+
+
+
+  // swipe between profiles in the codex card
+  (function(){ const el = $('codex-detail'); if(!el) return; let x0=0,y0=0;
+    el.addEventListener('touchstart', e => { if(e.touches.length===1){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; } }, {passive:true});
+    el.addEventListener('touchend', e => { const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0;
+      if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ const b=$(dx<0?'cd-next':'cd-prev'); if(b && b.onclick) b.onclick(); } }, {passive:true});
+  })();
+
+  // ================= FACT CHECK (Sikh Disinformation Lab narratives) =================
+  let fcBuilt = false;
+  function buildFactCheck(){
+    fcBuilt = true;
+    const e2 = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const list = DATA.narratives || [];
+    $('fc-list').innerHTML = list.map((n, i) =>
+      '<li class="fc-card"><div class="fc-rank" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</div>'
+      + '<h3>' + e2(n.name) + '</h3>'
+      + '<p class="fc-claim">' + e2(n.claim) + '</p>'
+      + '<p class="fc-tell"><span>How to spot it</span>' + e2(n.tell) + '</p>'
+      + '<div class="fc-foot"><span class="fc-count"><b>' + (n.news + n.social) + '</b> cases · ' + n.news + ' news, ' + n.social + ' social</span>'
+      + '<a href="' + (/^https:\/\//.test(n.url) ? e2(n.url) : '#') + '" target="_blank" rel="noopener">The evidence &#8599;</a></div></li>').join('');
+  }
+  // ================= LATEST (daily feed from the sources) =================
+  let latestBuilt = false;
+  async function buildLatest(){
+    latestBuilt = true;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const NAMES = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh', livforum:'Liv Forum', sdl:'Sikh Disinformation Lab'};
+    let posts = [], meta = null;
+    try { [posts, meta] = await Promise.all(['data/posts.json','data/meta.json'].map(u => fetch(u, {cache:'no-cache'}).then(r => r.ok ? r.json() : null))); } catch(_){}
+    posts = posts || [];
+    const on = new Set(Object.keys(NAMES)); let q = '', shown = 50;
+    $('lt-chips').innerHTML = Object.entries(NAMES).map(([k,v]) => '<button type="button" aria-pressed="true" data-k="'+k+'">'+v+'</button>').join('');
+    $('lt-chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const k = b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); b.setAttribute('aria-pressed', on.has(k)); shown = 50; draw(); });
+    $('lt-q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); shown = 50; draw(); });
+    $('lt-more').addEventListener('click', () => { shown += 50; draw(); });
+    function draw(){
+      const list = posts.filter(p => on.has(p.source) && (!q || [p.title,p.subtitle,p.author,(p.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+      const upd = meta && meta.updated ? ' · updated ' + new Date(meta.updated).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+      $('lt-meta').textContent = list.length + ' pieces' + upd;
+      $('lt-list').innerHTML = list.slice(0, shown).map(p => {
+        const tag = (p.tags||[])[0] || '';
+        const img = p.image ? '<img loading="lazy" decoding="async" src="'+esc(p.image)+'" alt="" onerror="this.remove()">' : '<div class="lt-type lt-'+esc(p.source)+'" aria-hidden="true">'+(tag?'<span class="lt-verdict v-'+esc(tag.toLowerCase())+'">'+esc(tag)+'</span>':'')+'<b>'+(p.source==='sdl'?'Fact check':esc(NAMES[p.source]||''))+'</b><i>'+esc((p.date||'').slice(0,4))+'</i></div>';
+        const href = /^https:\/\//.test(p.url) ? esc(p.url) : '#';
+        return '<li class="lt-tile"><a href="'+href+'" target="_blank" rel="noopener"><div class="lt-img">'+img+'<div class="lt-hover">'+(p.subtitle?esc(p.subtitle):'Read on '+esc(NAMES[p.source]||''))+'</div></div><div class="lt-body"><span class="lt-src">'+esc(NAMES[p.source]||p.source)+'</span><time datetime="'+esc(p.date)+'">'+esc(p.date)+'</time><h3>'+esc(p.title)+'</h3>'+(p.author?'<p>'+esc(p.author)+'</p>':'')+'</div></a></li>';
+      }).join('');
+      $('lt-more').hidden = list.length <= shown;
+    }
+    draw();
+  }
+  // ================= MAP VIEW (Leaflet) =================
+  let mapBuilt = false;
+  let leafletMap = null;
+  let markerByKey = new Map();
+  function locKey(loc){ return loc.place || (loc.lat.toFixed(1) + ',' + loc.lon.toFixed(1)); }
+  function buildMap(){
+    const withLoc = events.map((e,i) => ({e, i, loc: e.location})).filter(x => x.loc && typeof x.loc.lat === 'number');
+    if (!withLoc.length) return;
+
+    if (typeof L === 'undefined'){
+      document.getElementById('leaflet-map').innerHTML =
+        '<div style="padding:40px; text-align:center; color:var(--ink-3); font-family:var(--sans); font-size:13px;">Map library failed to load. Check your internet connection and reload the page.</div>';
+      buildRegionSide(withLoc);
+      return;   // leave mapBuilt false so a later visit can retry
+    }
+
+    // cluster events sharing (near-)identical coordinates into one marker
+    const clusters = new Map();
+    withLoc.forEach(x => {
+      const key = locKey(x.loc);
+      if (!clusters.has(key)) clusters.set(key, []);
+      clusters.get(key).push(x);
+    });
+    markerByKey = new Map();
+
+    leafletMap = L.map('leaflet-map', { scrollWheelZoom: true, worldCopyJump: true });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd', maxZoom: 19
+    }).addTo(leafletMap);
+
+    // regions + hub for diaspora "signal lines"
+    const regions = new Map();
+    withLoc.forEach(x => {
+      const r = x.loc.region || 'Other/Global';
+      if (!regions.has(r)) regions.set(r, []);
+      regions.get(r).push(x);
+    });
+    const hubRegion = [...regions.entries()].sort((a,b)=>b[1].length-a[1].length)[0];
+    const hub = hubRegion[1];
+    const hubLatLng = [hub.reduce((s,x)=>s+x.loc.lat,0)/hub.length, hub.reduce((s,x)=>s+x.loc.lon,0)/hub.length];
+    regions.forEach((list, rname) => {
+      if (rname === hubRegion[0]) return;
+      const c = [list.reduce((s,x)=>s+x.loc.lat,0)/list.length, list.reduce((s,x)=>s+x.loc.lon,0)/list.length];
+      const line = L.polyline([hubLatLng, c], { color: '#E9A13B', weight: 1, opacity: 0.4, dashArray: '3,7' }).addTo(leafletMap);
+      const el = line.getElement && line.getElement();
+      if (el) el.classList.add('map-dashflow');
+    });
+
+    const markers = [];
+    clusters.forEach((list, key) => {
+      const loc = list[0].loc;
+      const count = list.length;
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="vhud-marker' + (count > 1 ? ' cluster' : '') + '">' + (count > 1 ? '<span class="cnum">' + count + '</span>' : '') + '</div>',
+        iconSize: count > 1 ? [26,26] : [16,16],
+        iconAnchor: count > 1 ? [13,13] : [8,8]
+      });
+      const marker = L.marker([loc.lat, loc.lon], { icon }).addTo(leafletMap);
+      list.sort((a,b) => a.e.start_date.year - b.e.start_date.year);
+      let popupHTML = '<div class="map-popup-title">' + esc(loc.place) + '</div><div class="map-popup-list">';
+      list.forEach(x => {
+        popupHTML += '<button class="map-popup-ev" data-idx="' + x.i + '"><span class="ry">' + x.e.start_date.year + '</span>' + esc(x.e.text.headline) + '</button>';
+      });
+      popupHTML += '</div>';
+      marker.bindPopup(popupHTML);
+      marker.on('popupopen', () => {
+        document.querySelectorAll('.map-popup-ev').forEach(btn => {
+          btn.onclick = () => goTo(parseInt(btn.dataset.idx, 10));
+        });
+      });
+      markers.push(marker);
+      markerByKey.set(key, marker);
+    });
+
+    if (markers.length){
+      const group = L.featureGroup(markers);
+      leafletMap.fitBounds(group.getBounds().pad(0.25));
+    } else {
+      leafletMap.setView(hubLatLng, 4);
+    }
+    setTimeout(() => leafletMap.invalidateSize(), 60);
+
+    buildRegionSide(withLoc);
+    mapBuilt = true;
+  }
+
+  function buildRegionSide(withLoc){
+    const regions = new Map();
+    withLoc.forEach(x => {
+      const r = x.loc.region || 'Other/Global';
+      if (!regions.has(r)) regions.set(r, []);
+      regions.get(r).push(x);
+    });
+    const side = $('map-side');
+    side.innerHTML = '';
+    [...regions.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([rname, list]) => {
+      const box = document.createElement('div');
+      box.className = 'map-region';
+      const head = document.createElement('div');
+      head.className = 'rhead';
+      head.innerHTML = '<span>' + esc(rname) + '</span><span>' + list.length + '</span>';
+      box.appendChild(head);
+      list.sort((a,b) => (a.e.start_date.year - b.e.start_date.year)).forEach(x => {
+        const btn = document.createElement('button');
+        btn.className = 'revent'; btn.type = 'button';
+        btn.innerHTML = '<span class="ry">' + x.e.start_date.year + '</span>' + esc(x.e.text.headline);
+        btn.addEventListener('click', () => {
+          const marker = markerByKey.get(locKey(x.loc));
+          if (marker && leafletMap){
+            leafletMap.flyTo(marker.getLatLng(), Math.max(leafletMap.getZoom(), 7), { duration: 0.6 });
+            marker.openPopup();
+          }
+        });
+        box.appendChild(btn);
+      });
+      side.appendChild(box);
+    });
+  }
+
+  // ================= CODEX VIEW =================
+  let codexBuilt = false;
+  function personGallery(p){
+    const g = Array.isArray(p.gallery) ? p.gallery.filter(x => !/^assets\/img\/(gurdip|jagtar|parmjit)/.test(x.url || '') || x.fallback) : [];
+    if (p.photo) return [{ url: p.photo, thumb: p.photo, caption: p.name, credit: (g[0] && g[0].credit) || 'Wikimedia Commons' }].concat(p.nopic ? g : g.slice(1));
+    return g;
+  }
+  const initials = n => n.replace(/\(.*\)/, '').split(/\s+/).filter(w => /^[A-Z]/.test(w) && !/^(Sant|Baba|Bhai|Guru|Sahib|Shaheed|Sirdar|Maharaja|Maharani|Private|General)$/.test(w)).slice(0, 2).map(w => w[0]).join('') || n[0];
+  function framed(src, alt, onFail){
+    const f = document.createElement('div'); f.className = 'pframe';
+    f.style.setProperty('--bg', 'url("' + src + '")');
+    const img = document.createElement('img'); img.src = src; img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', () => { f.remove(); if (onFail) onFail(); });
+    f.appendChild(img); return f;
+  }
+  // ---- codex browsing state ----
+  // Deliberately NOT persisted: a filter that survives a reload leaves someone
+  // wondering where half the profiles went. Within a session the active chip
+  // and the count line say exactly what is being shown.
+  const personCats = DATA.person_categories || [];
+  const catName = id => (personCats.find(c => c.id === id) || {}).name || '';
+  const slug = n => n.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-')
+                     .replace(/^-|-$/g, '');
+  let cxCat = 'all', cxQ = '';
+  const cxMatches = p => (cxCat === 'all' || p.category === cxCat)
+    && (!cxQ || (p.name + ' ' + (p.profession || '') + ' ' + (p.years || ''))
+                  .toLowerCase().includes(cxQ));
+  const cxList = () => persons.filter(cxMatches);
+
+  function buildCodex(){
+    codexBuilt = true;
+    const cats = $('cx-cats');
+    cats.innerHTML = '';
+    [{ id: 'all', name: 'All', count: persons.length, note: 'Everyone in the chronicle.' }]
+      .concat(personCats).forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cx-cat'; b.dataset.cat = c.id;
+        b.title = c.note || '';
+        b.innerHTML = esc(c.name) + '<span class="n">' + c.count + '</span>';
+        b.addEventListener('click', () => { cxCat = c.id; renderCodex(); });
+        cats.appendChild(b);
+      });
+
+    const q = $('cx-q'), clear = $('cx-clear');
+    q.addEventListener('input', () => { cxQ = q.value.trim().toLowerCase(); renderCodex(); });
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Escape'){ q.value = ''; cxQ = ''; renderCodex(); }
+    });
+    clear.addEventListener('click', () => { q.value = ''; cxQ = ''; q.focus(); renderCodex(); });
+    renderCodex();
+  }
+
+  function renderCodex(){
+    const grid = $('codex-grid');
+    const list = cxList();
+    grid.innerHTML = '';
+    $('cx-cats').querySelectorAll('.cx-cat').forEach(b => {
+      const on = b.dataset.cat === cxCat;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('cx-clear').hidden = !cxQ;
+    $('cx-empty').hidden = list.length > 0;
+    const cat = personCats.find(c => c.id === cxCat);
+    $('cx-note').textContent = list.length === persons.length
+      ? persons.length + ' profiles. Choose a group, or filter by name.'
+      : 'Showing ' + list.length + ' of ' + persons.length
+        + (cat ? ' — ' + cat.note : '') + (cxQ ? ' Matching “' + cxQ + '”.' : '');
+
+    list.forEach(p => {
+      const gallery = personGallery(p);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'codex-card';
+      card.innerHTML = '<div class="portrait">'
+          + '<div class="noimg fallback">&#9772;</div>'
+          + (gallery.length > 1 ? '<span class="gcount">&#9635; ' + gallery.length + '</span>' : '')
+          + '<span class="ccat">' + esc(catName(p.category)) + '</span>'
+        + '</div><div class="cinfo"><div class="cname">' + esc(p.name) + '</div>'
+        + '<div class="cyears">' + esc(p.years || '') + '</div>'
+        + '<div class="crole">' + esc(p.profession || '') + '</div></div>';
+      const portrait = card.querySelector('.portrait');
+      portrait.querySelector('.noimg').textContent = initials(p.name);
+      if (p.photo) portrait.insertBefore(framed(p.photo, p.name, () => portrait.classList.add('imgfail')), portrait.firstChild);
+      else portrait.classList.add('imgfail');
+      card.addEventListener('click', () => openPerson(p.name, card));
+      grid.appendChild(card);
+    });
+  }
+
+  let cdReturn = null;             // the card to send focus back to on close
+  function openPerson(name, fromEl){
+    const p = findPerson(name);
+    if (!p) return;
+    if (fromEl !== undefined) cdReturn = fromEl;
+    // Walk within whatever the reader is currently looking at. If they opened a
+    // profile from an event rather than the grid, fall back to the whole list so
+    // prev/next still works.
+    const list = cxList().includes(p) ? cxList() : persons;
+    const at = list.indexOf(p);
+    $('cd-cat').textContent = catName(p.category);
+    $('cd-cat').className = 'cd-cat cat-' + p.category;
+    $('cd-pos').textContent = (at + 1) + ' / ' + list.length;
+    const setStep = (btn, target) => {
+      btn.disabled = !target;
+      btn.querySelector('span').textContent = target ? target.name : '';
+      btn.onclick = target ? () => openPerson(target.name) : null;
+    };
+    setStep($('cd-prev'), at > 0 ? list[at - 1] : null);
+    setStep($('cd-next'), at >= 0 && at < list.length - 1 ? list[at + 1] : null);
+    cdCurrent = p;
+    const anchor = $('cd-anchor');
+    anchor.setAttribute('href', '#who-' + slug(p.name));
+    $('cd-name').textContent = p.name;
+    $('cd-years').innerHTML = '<b>' + (p.years ? esc(p.years) : '') + '</b>';
+    $('cd-profession').textContent = p.profession || '';
+    const bioHTML = (p.bio || '').split(/\n\n+/).map(par => '<p>' + esc(par) + '</p>').join('');
+    $('cd-bio').innerHTML = bioHTML;
+    const gallery = personGallery(p);
+    const portraitBox = $('cd-portrait');
+    portraitBox.classList.remove('imgfail');
+    if (gallery.length){
+      // the credit belongs under the picture, not behind a click: some of
+      // these are used under fair use and the attribution has to be visible
+      const cr = gallery[0].credit;
+      portraitBox.innerHTML = '<div class="noimg fallback">&#9772;</div>'
+        + (gallery.length > 1 ? '<span class="gbadge">&#9635; View Gallery (' + gallery.length + ')</span>' : '')
+        + (cr ? '<span class="pcredit">' + esc(cr) + '</span>' : '');
+      if (p.photo) portraitBox.insertBefore(framed(p.photo, p.name, () => portraitBox.classList.add('imgfail')), portraitBox.firstChild);
+      else portraitBox.classList.add('imgfail');
+      portraitBox.querySelector('.noimg').textContent = initials(p.name);
+      portraitBox.onclick = () => openLightbox(gallery, 0, p.name);
+      portraitBox.style.cursor = 'pointer';
+    } else {
+      portraitBox.innerHTML = '<div class="noimg">&#9772;</div>';
+      portraitBox.onclick = null;
+      portraitBox.style.cursor = 'default';
+    }
+    const relWrap = $('cd-related-wrap');
+    const relBox = $('cd-related');
+    relBox.innerHTML = '';
+    const relEvents = events.filter(e => (p.related_events||[]).includes(e.unique_id));
+    if (relEvents.length){
+      relWrap.hidden = false;
+      relEvents.forEach(ev => {
+        const tag = document.createElement('button');
+        tag.className = 'ptag'; tag.type = 'button';
+        tag.textContent = ev.display_date + ' · ' + ev.text.headline;
+        tag.addEventListener('click', () => { closeModal(); goTo(events.indexOf(ev)); });
+        relBox.appendChild(tag);
+      });
+    } else { relWrap.hidden = true; }
+    $('codex-modal').classList.add('show');
+    // the body is a class, not an id - reaching for $('cd-body') threw here and
+    // silently killed everything after it, including the hash update
+    const body = document.querySelector('#codex-detail .cd-body');
+    if (body) body.scrollTop = 0;
+    $('codex-detail').scrollTop = 0;
+    if (history.replaceState) history.replaceState(null, '', '#who-' + slug(p.name));
+    $('cd-close').focus();
+  }
+  let cdCurrent = null;
+  function closeModal(){
+    $('codex-modal').classList.remove('show');
+    cdCurrent = null;
+    if (cdReturn && document.contains(cdReturn)) cdReturn.focus();
+    cdReturn = null;
+  }
+  $('cd-close').addEventListener('click', closeModal);
+  $('codex-modal').addEventListener('click', e => { if (e.target.id === 'codex-modal') closeModal(); });
+  $('cd-anchor').addEventListener('click', e => {
+    e.preventDefault();
+    if (!cdCurrent) return;
+    const url = location.href.split('#')[0] + '#who-' + slug(cdCurrent.name);
+    const a = e.currentTarget;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(() => {
+        a.classList.add('copied');
+        setTimeout(() => a.classList.remove('copied'), 1400);
+      }, () => {});
+    }
+  });
+  // arrow keys walk the codex while a profile is open
+  document.addEventListener('keydown', e => {
+    if (!cdCurrent || !$('codex-modal').classList.contains('show')) return;
+    if ($('lightbox').classList.contains('show')) return;
+    if (e.key === 'ArrowRight' && !$('cd-next').disabled){ e.preventDefault(); $('cd-next').click(); }
+    if (e.key === 'ArrowLeft'  && !$('cd-prev').disabled){ e.preventDefault(); $('cd-prev').click(); }
+  });
+
+  // ================= GALLERY LIGHTBOX =================
+  let lbImages = [], lbIndex = 0, lbSubject = '';
+  function openLightbox(images, index, subject){
+    lbImages = images; lbIndex = index; lbSubject = subject || '';
+    renderLightbox();
+    $('lightbox').classList.add('show');
+  }
+  function renderLightbox(){
+    const img = lbImages[lbIndex];
+    const wrap = $('lb-imgwrap');
+    wrap.innerHTML = '';
+    wrap.appendChild(makeImg(img, 'full', lbSubject));
+    $('lb-cap').innerHTML = esc(img.caption || '') + (img.credit ? '<span class="credit">' + esc(img.credit) + '</span>' : '');
+    $('lb-counter').textContent = (lbIndex+1) + ' / ' + lbImages.length;
+    $('lb-prev').disabled = lbImages.length < 2;
+    $('lb-next').disabled = lbImages.length < 2;
+    const thumbs = $('lb-thumbs');
+    thumbs.innerHTML = '';
+    if (lbImages.length > 1){
+      lbImages.forEach((im, i) => {
+        const b = document.createElement('button');
+        b.className = i === lbIndex ? 'cur' : '';
+        b.appendChild(makeImg(im, 'thumb', ''));
+        b.addEventListener('click', () => { lbIndex = i; renderLightbox(); });
+        thumbs.appendChild(b);
+      });
+    }
+  }
+  function closeLightbox(){ $('lightbox').classList.remove('show'); }
+  $('lb-close').addEventListener('click', closeLightbox);
+  $('lb-prev').addEventListener('click', () => { if (lbIndex > 0){ lbIndex--; renderLightbox(); } else { lbIndex = lbImages.length-1; renderLightbox(); } });
+  $('lb-next').addEventListener('click', () => { if (lbIndex < lbImages.length-1){ lbIndex++; renderLightbox(); } else { lbIndex = 0; renderLightbox(); } });
+  $('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLightbox(); });
+
+  document.addEventListener('keydown', e => {
+    if ($('lightbox').classList.contains('show')){
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') $('lb-prev').click();
+      if (e.key === 'ArrowRight') $('lb-next').click();
+      return;
+    }
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ================= MOBILE SWIPE =================
+  // Card-style left/right swipe over the event slide on touch devices.
+  // Only claims the gesture once horizontal intent is clear, so vertical
+  // scrolling through a long entry still works normally.
+  function initSwipe(){
+    const slide = $('slide');
+    if (!slide || !window.matchMedia('(hover:none) and (pointer:coarse)').matches) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const THRESHOLD = 60;     // px of travel needed to commit
+    const CLAIM = 12;         // px before we decide the gesture is horizontal
+    let x0 = 0, y0 = 0, t0 = 0, dx = 0, horizontal = null, active = false;
+
+    const neighbour = dir => {
+      const v = visible(), i = v.indexOf(cur);
+      if (i < 0) return null;
+      const n = i + dir;
+      return (n >= 0 && n < v.length) ? v[n] : null;
+    };
+    const reset = () => {
+      slide.classList.remove('swiping');
+      if (!reduce) slide.classList.add('swipe-settle');
+      slide.style.transform = '';
+      slide.style.opacity = '';
+      setTimeout(() => slide.classList.remove('swipe-settle'), 240);
+    };
+
+    slide.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || currentView !== 'timeline') return;
+      // let genuinely scrollable children (the source chips row) keep their gesture
+      if (e.target.closest('.sources, .related-people, a, button')) { active = false; return; }
+      const t = e.touches[0];
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+      dx = 0; horizontal = null; active = true;
+      slide.classList.remove('swipe-settle');
+    }, { passive: true });
+
+    slide.addEventListener('touchmove', e => {
+      if (!active || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      dx = t.clientX - x0;
+      const dy = t.clientY - y0;
+      if (horizontal === null){
+        if (Math.abs(dx) < CLAIM && Math.abs(dy) < CLAIM) return;
+        horizontal = Math.abs(dx) > Math.abs(dy);
+        if (horizontal) slide.classList.add('swiping');
+      }
+      if (!horizontal) return;
+      e.preventDefault();                       // stop the page rubber-banding sideways
+      const dir = dx < 0 ? 1 : -1;
+      const resist = neighbour(dir) === null ? 0.25 : 1;   // drag against a dead end
+      slide.style.transform = 'translateX(' + (dx * resist) + 'px)';
+      slide.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx) / 420));
+    }, { passive: false });
+
+    slide.addEventListener('touchend', () => {
+      if (!active) return;
+      active = false;
+      if (!horizontal){ reset(); return; }
+      const quick = Date.now() - t0 < 500 && Math.abs(dx) > 30;
+      if (Math.abs(dx) > THRESHOLD || quick){
+        const dir = dx < 0 ? 1 : -1;
+        const target = neighbour(dir);
+        if (target !== null){ reset(); go(target); return; }
+      }
+      reset();
+    }, { passive: true });
+    slide.addEventListener('touchcancel', () => { active = false; reset(); }, { passive: true });
+  }
+
+  // ================= DOSSIER (source reading view) =================
+  // Presents each cited work as a bibliographic header followed by every entry
+  // drawn from it, in date order - a linear read rather than the slide-by-slide
+  // timeline.
+  let dossierBuilt = false;
+  function buildDossier(){
+    dossierBuilt = true;
+    const nav = $('dossier-nav'), body = $('dossier-body');
+    nav.innerHTML = ''; body.innerHTML = '';
+
+    const works = Object.keys(references).map(id => ({
+      id, ref: references[id],
+      items: events.filter(e => (e.sources || []).some(s => s.ref === id))
+    })).filter(w => w.items.length);
+
+    if (!works.length){
+      body.innerHTML = '<div class="q-empty">No cited works yet.</div>';
+      return;
+    }
+
+    works.forEach(w => {
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = w.ref.title.length > 46 ? w.ref.title.slice(0, 43) + '…' : w.ref.title;
+      jump.addEventListener('click', () => {
+        if (w.setOpen) w.setOpen(true, false);
+        const el = document.getElementById('work-' + w.id);
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+      });
+      nav.appendChild(jump);
+    });
+
+    works.forEach(w => {
+      const r = w.ref;
+      const sec = document.createElement('section');
+      sec.className = 'dossier-work';
+      sec.id = 'work-' + w.id;
+
+      const hasCover = !!(r.cover || r.cover_fallback);
+      const meta = [r.publisher, r.year].filter(Boolean).join(' · ');
+      const head = document.createElement('div');
+      head.className = 'dw-head' + (hasCover ? '' : ' no-cover');
+      head.innerHTML =
+          '<div class="dw-cover"><div class="noimg">&#9636;</div></div>'
+        + '<div>'
+        +   (r.type ? '<span class="dw-type">' + esc(r.type) + '</span>' : '')
+        +   '<div class="dw-title">' + esc(r.title) + '</div>'
+        +   (r.author ? '<div class="dw-author">' + esc(r.author) + '</div>' : '')
+        +   (meta ? '<div class="dw-meta">' + esc(meta) + '</div>' : '')
+        +   (r.detail ? '<div class="dw-meta">' + esc(r.detail) + '</div>' : '')
+        +   (r.note ? '<div class="dw-note">' + esc(r.note) + '</div>' : '')
+        +   '<div class="dw-links">'
+        +     (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">View the work &#8599;</a>' : '')
+        +     (r.pdf ? '<a href="' + esc(r.pdf) + '" target="_blank" rel="noopener">Read the PDF &#8599;</a>' : '')
+        +   '</div>'
+        + '</div>';
+      if (hasCover){
+        const box = head.querySelector('.dw-cover');
+        box.insertBefore(makeImg({ url: r.cover || r.cover_fallback, fallback: r.cover_fallback },
+                                 'full', r.title, () => {}), box.firstChild);
+      }
+      sec.appendChild(head);
+
+      const toggle = document.createElement('button');
+      toggle.className = 'dw-toggle'; toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '<span class="chev">&#9654;</span><span>' + w.items.length
+        + (w.items.length === 1 ? ' entry drawn from this work' : ' entries drawn from this work')
+        + '</span><span class="dw-readall">Read all</span>';
+      sec.appendChild(toggle);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'dw-entries';
+      wrap.hidden = true;
+      wrap.id = 'entries-' + w.id;
+      toggle.setAttribute('aria-controls', wrap.id);
+
+      w.items.forEach(ev => {
+        const row = document.createElement('details');
+        row.className = 'dw-entry';
+        row.innerHTML =
+            '<summary><span class="dw-when">' + esc(ev.display_date)
+          +   '<span class="dw-era">' + esc(ev.group.replace(/\s*\(.*\)/, '')) + '</span></span>'
+          +   '<span class="dw-eh">' + esc(ev.text.headline) + '</span></summary>'
+          + '<div class="dw-body"><p>' + esc(ev.text.text) + '</p>'
+          +   (ev.location && ev.location.place
+                ? '<div class="dw-where"><span class="pin">&#9670;</span>' + esc(ev.location.place) + '</div>' : '')
+          + '</div>';
+        const open = document.createElement('button');
+        open.className = 'dw-open'; open.type = 'button';
+        open.textContent = 'Open on the timeline \u2192';
+        open.addEventListener('click', () => goTo(events.indexOf(ev)));
+        row.querySelector('.dw-body').appendChild(open);
+        wrap.appendChild(row);
+      });
+      sec.appendChild(wrap);
+
+      // work-level open/close; "Read all" also opens every entry inside it
+      const setOpen = (on, alsoEntries) => {
+        wrap.hidden = !on;
+        toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (alsoEntries) wrap.querySelectorAll('.dw-entry').forEach(r => { r.open = on; });
+      };
+      toggle.addEventListener('click', e => {
+        const readAll = !!e.target.closest('.dw-readall');
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        setOpen(readAll ? true : !isOpen, readAll);
+      });
+      w.setOpen = setOpen;
+
+      body.appendChild(sec);
+    });
+
+    $('dw-expand-all').onclick   = () => works.forEach(w => w.setOpen && w.setOpen(true, true));
+    $('dw-collapse-all').onclick = () => works.forEach(w => w.setOpen && w.setOpen(false, false));
+  }
+
+  // ================= PLAYBOOK =================
+  // Each technique is stated plainly, then evidenced. Sources are rendered with
+  // their publication date so a reader can see when the claim was made.
+
+  // ================= SEARCH =================
+  // Bring the current event into view after jumping to it from elsewhere.
+  // Without this, selecting a result on a phone leaves you mid-page with no
+  // sense of where you landed.
+  function revealSlide(){
+    const el = $('slide');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    // already sitting comfortably in view - don't yank the page around
+    if (r.top >= 0 && r.top < window.innerHeight * 0.45) return;
+    const top = r.top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+  function goTo(i){ setView('timeline'); go(i); revealSlide(); }
+
+
+  // ---------- search: token index with prefix, year and typo matching ----------
+  const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+      .replace(/['’`-]/g,'').replace(/[^a-z0-9\u0A00-\u0A7F]+/g,' ').trim();
+  const ALIAS = { harimandar:'golden temple darbar harmandir', bluestar:'1984 ghallughara', nalua:'nalwa',
+    harikrishan:'harkrishan', kohinoor:'koh i noor', khalistan:'khalsa raj', panjab:'punjab', ghallughara:'holocaust massacre' };
+  const recs = [];
+  function addRec(r, fields){            // fields: [[text, weight], ...]
+    r.f = fields.map(([t, w]) => { const n = norm(t); return [n.split(' ').filter(Boolean), w, n]; });
+    let extra = '';
+    r.f.forEach(([toks]) => toks.forEach(t => { if (ALIAS[t]) extra += ' ' + ALIAS[t]; }));
+    if (extra) r.f.push([norm(extra).split(' '), 0.5, norm(extra)]);
+    recs.push(r);
+  }
+  events.forEach((e, i) => addRec({ kind:'event', idx:i, date:e.display_date, head:e.text.headline,
+      sub:[e.group.replace(/\s*\(.*\)/,''), e.location && e.location.place].filter(Boolean).join(' · '),
+      img:e.media && (e.media.tip || e.media.thumb || e.media.url), img2:e.media && (e.media.url || e.media.fallback) },
+    [[e.text.headline, 10], [e.display_date + ' ' + (e.location && e.location.place || '') + ' ' + e.category, 4],
+     [e.group, 2], [e.text.text, 1.5],
+     [persons.filter(p => (p.related_events||[]).includes(e.unique_id)).map(p => p.name).join(' '), 5]]));
+  persons.forEach(p => addRec({ kind:'person', name:p.name, date:p.years || '', head:p.name, sub:p.profession || '',
+      img:p.photo || '' },
+    [[p.name, 12], [p.profession + ' ' + (p.years||''), 4], [p.bio, 1.2]]));
+  (DATA.narratives || []).forEach(n => addRec({ kind:'claim', head:n.name, sub:'Fact check', date:'' },
+    [[n.name, 8], [n.claim + ' ' + n.tell, 1.5]]));
+  let postsLoaded = false;
+  function loadPostsForSearch(){
+    if (postsLoaded) return; postsLoaded = true;
+    fetch('data/posts.json').then(r => r.ok ? r.json() : []).then(list => {
+      const NM = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh', livforum:'Liv Forum', sdl:'Sikh Disinformation Lab'};
+      list.forEach(p => addRec({ kind:'post', url:p.url, date:(p.date||'').slice(0,4), head:p.title,
+          sub:(NM[p.source]||p.source) + (p.author ? ' · ' + p.author : ''), img:p.image },
+        [[p.title, 7], [(p.tags||[]).join(' ') + ' ' + (p.author||''), 3], [p.subtitle, 1.5], [p.date, 2]]));
+      buildVocab();
+      if (qInput.value.trim().length >= 2) runSearch();
+    }).catch(() => {});
+  }
+  let vocab = new Map();                 // token -> [[recIndex, weight], ...]
+  function buildVocab(){
+    vocab = new Map();
+    recs.forEach((r, ri) => r.f.forEach(([toks, w]) => toks.forEach(t => {
+      let a = vocab.get(t); if (!a) vocab.set(t, a = []);
+      const last = a[a.length-1];
+      if (last && last[0] === ri) last[1] = Math.max(last[1], w); else a.push([ri, w]);
+    })));
+  }
+  buildVocab();
+  function lev(a, b, max){
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({length:b.length+1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++){
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++){
+        cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function termHits(t){                  // recIndex -> score for one term
+    const out = new Map(), fz = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0, yr = /^\d{3,4}$/.test(t);
+    for (const [tok, list] of vocab){
+      let m = 0;
+      if (tok === t) m = 1;
+      else if (!yr && tok.startsWith(t)) m = t.length >= 3 ? .75 : .5;
+      else if (fz && tok[0] === t[0] && tok.length >= 4 && lev(tok, t, fz) <= fz) m = .45;
+      if (!m) continue;
+      for (const [ri, w] of list){ const s = m * w; if ((out.get(ri) || 0) < s) out.set(ri, s); }
+    }
+    return out;
+  }
+  function score(terms, phrase){
+    let acc = null;
+    for (const t of terms){
+      const h = termHits(t);
+      if (!acc){ acc = h; continue; }
+      const next = new Map();
+      for (const [ri, s] of acc){ const s2 = h.get(ri); if (s2) next.set(ri, s + s2); }
+      acc = next;
+      if (!acc.size) break;
+    }
+    const res = [];
+    (acc || new Map()).forEach((s, ri) => {
+      const r = recs[ri], hn = r.f[0][2];
+      if (hn === phrase) s += 40; else if (hn.startsWith(phrase)) s += 20; else if (hn.includes(phrase)) s += 10;
+      res.push({ rec:r, s });
+    });
+    return res.sort((a, b) => b.s - a.s);
+  }
+
+  const qInput = $('q'), qResults = $('q-results'), qClear = $('q-clear');
+  let qMatches = [], qSel = -1, qTimer = 0;
+
+  function highlight(text, terms){
+    let out = esc(text);
+    for (const t of terms){
+      if (t.length < 2) continue;
+      const re = new RegExp('\\b(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\w’]*)', 'ig');
+      out = out.replace(re, '<mark>$1</mark>');
+    }
+    return out;
+  }
+
+  function runSearch(){
+    const raw = qInput.value.trim();
+    qClear.hidden = !raw;
+    if (raw.length < 2){ closeResults(); return; }
+    const phrase = norm(raw), terms = phrase.split(' ').filter(Boolean);
+    if (!terms.length){ closeResults(); return; }
+    const all = score(terms, phrase);
+    const groups = [['event','Events',7],['person','People',4],['claim','Fact check',3],['post','Articles',6]];
+    qMatches = []; qSel = -1;
+    let html = '', n = 0;
+    groups.forEach(([k, label, cap]) => {
+      const g = all.filter(x => x.rec.kind === k);
+      if (!g.length) return;
+      html += '<div class="q-group">' + label + ' &middot; ' + g.length + '</div>';
+      g.slice(0, cap).forEach(x => {
+        const r = x.rec; qMatches.push(r);
+        html += '<button class="q-item" role="option" data-n="' + (n++) + '">'
+          + '<span class="qi-thumb">' + (r.img ? '<img loading="lazy" src="' + esc(r.img) + '"' + (r.img2 ? ' data-f="' + esc(r.img2) + '" onerror="if(this.dataset.f&&this.src!==this.dataset.f){this.src=this.dataset.f}else{this.remove()}"' : ' onerror="this.remove()"') + ' alt="">' : '<i>' + esc((r.head||'?').slice(0,1)) + '</i>') + '</span>'
+          + '<span class="qi-main"><span class="qi-head">' + highlight(r.head, terms) + '</span>'
+          + (r.sub ? '<span class="qi-sub">' + esc(r.sub) + '</span>' : '') + '</span>'
+          + '<span class="qi-date">' + esc(r.date || '') + '</span></button>';
+      });
+      if (g.length > cap) html += '<div class="q-more">+ ' + (g.length - cap) + ' more ' + label.toLowerCase() + '</div>';
+    });
+    if (!qMatches.length) html = '<div class="q-empty">No matches for &ldquo;' + esc(raw) + '&rdquo;. Try a name, a place or a year.</div>';
+    qResults.innerHTML = html;
+    openResults();
+  }
+  qResults.addEventListener('click', e => { const b = e.target.closest('.q-item'); if (b) choose(parseInt(b.dataset.n, 10)); });
+
+  function openResults(){ qResults.hidden = false; qInput.setAttribute('aria-expanded', 'true'); }
+  function closeResults(){
+    qResults.hidden = true; qInput.setAttribute('aria-expanded', 'false');
+    qMatches = []; qSel = -1;
+  }
+  function moveSel(d){
+    if (!qMatches.length) return;
+    qSel = (qSel + d + qMatches.length) % qMatches.length;
+    const items = qResults.querySelectorAll('.q-item');
+    items.forEach((el, i) => el.classList.toggle('sel', i === qSel));
+    const el = items[qSel];
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
+  function choose(n){
+    const rec = qMatches[n];
+    if (!rec) return;
+    closeResults();
+    qInput.blur();
+    if (rec.kind === 'event') goTo(rec.idx);
+    else if (rec.kind === 'person'){ setView('codex'); openPerson(rec.name); }
+    else if (rec.kind === 'claim') setView('factcheck');
+    else if (rec.kind === 'post' && /^https:\/\//.test(rec.url)) window.open(rec.url, '_blank', 'noopener');
+  }
+
+  qInput.addEventListener('input', () => { cancelAnimationFrame(qTimer); qTimer = requestAnimationFrame(runSearch); });
+  qInput.addEventListener('pointerenter', loadPostsForSearch, { once:true });
+  qInput.addEventListener('focus', () => { loadPostsForSearch(); if (qInput.value.trim().length >= 2) runSearch(); });
+  qClear.addEventListener('click', () => { qInput.value = ''; qClear.hidden = true; closeResults(); qInput.focus(); });
+  qInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); moveSel(1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); moveSel(-1); }
+    else if (e.key === 'Enter'){ e.preventDefault(); choose(qSel >= 0 ? qSel : 0); }
+    else if (e.key === 'Escape'){
+      if (!qResults.hidden) closeResults();
+      else { qInput.value = ''; qClear.hidden = true; qInput.blur(); }
+    }
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.searchwrap')) closeResults();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.target.closest('input,textarea,select')){
+      e.preventDefault(); qInput.focus(); qInput.select();
+    }
+  });
+
+
+  // ================= DNA HELIX (sequences = eras, memories = events) =================
+  dnaHook = (function(){
+    const cv = $('dna-canvas'), scroller = $('dna-scroll'), tip = $('dna-tip');
+    if (!cv) return { sync(){} };
+    const ctx = cv.getContext('2d');
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const css = getComputedStyle(document.documentElement);
+    const C = { ink:'#eef4fb', dim:'#3a5b86', blue:'#7cc0ff', red:'#ff6b5e', bg:'#060e19' };
+    let open = eras.map(() => 0), target = eras.map(() => 0), selEra = -1, hits = [], hover = null, raf = 0, W = 0, Hh = 0;
+    const eraIdx = ev => Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
+    const memOf = e => events.map((x, i) => i).filter(i => events[i].group === eraName(eras[e]) && visible().includes(i));
+    function layout(){
+      const mob = innerWidth < 720, closed = mob ? 46 : 70, pad = mob ? 18 : 30, padL = mob ? 18 : Math.min(430, scroller.clientWidth * .33);
+      const n = selEra >= 0 ? memOf(selEra).length : 0;
+      const avail = Math.max(scroller.clientWidth, 320);
+      const want = Math.max(avail - closed * (eras.length - 1) - pad - padL, n * (mob ? 26 : 20) + 60);
+      const xs = []; let x = padL;
+      eras.forEach((er, i) => { const w = closed + (want - closed) * open[i]; xs.push([x, x + w]); x += w; });
+      return { xs, total: x + pad, mob };
+    }
+    function size(L){
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      Hh = L.mob ? 210 : 300; W = Math.ceil(L.total);
+      if (cv.width !== W * dpr || cv.height !== Hh * dpr){ cv.width = W * dpr; cv.height = Hh * dpr; cv.style.width = W + 'px'; cv.style.height = Hh + 'px'; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function hexPlate(x, y, w, h, col, a){
+      ctx.globalAlpha = a; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x - w * .5, y - h); ctx.lineTo(x + w * .5, y - h);
+      ctx.lineTo(x + w, y); ctx.lineTo(x + w * .5, y + h); ctx.lineTo(x - w * .5, y + h); ctx.closePath(); ctx.fill();
+    }
+    function draw(){
+      const L = layout(); size(L);
+      ctx.clearRect(0, 0, W, Hh); ctx.globalAlpha = 1; hits = [];
+      const cy = Hh * (L.mob ? .66 : .64), act = events[cur], actX = { x: -1 };
+      // faint grid
+      ctx.strokeStyle = 'rgba(122,180,255,.035)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 64){ ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, Hh); ctx.stroke(); }
+      eras.forEach((er, i) => {
+        const [x0, x1] = L.xs[i], o = open[i], sel = i === selEra;
+        const amp = 9 + 34 * o, freq = .11 - .07 * o, step = 3;
+        const mems = sel ? memOf(i) : [];
+        for (let x = x0; x < x1; x += step){
+          const ph = x * freq + i * 1.7;
+          for (let s = 0; s < 2; s++){
+            const sn = Math.sin(ph + s * Math.PI), z = Math.cos(ph + s * Math.PI);
+            const y = cy + amp * sn, depth = (z + 1) / 2;
+            const col = sel ? C.blue : C.dim;
+            hexPlate(x, y, 2.2 + 2.4 * o, (3 + 5 * o) * (.55 + .45 * depth), col, .18 + .62 * depth * (sel ? 1 : .7));
+          }
+          if (o > .5 && Math.round(x / step) % 6 === 0){
+            ctx.globalAlpha = .12 * o; ctx.strokeStyle = C.blue; ctx.beginPath();
+            ctx.moveTo(x, cy - amp * Math.sin(x * freq + i * 1.7)); ctx.lineTo(x, cy + amp * Math.sin(x * freq + i * 1.7)); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        // sequence label under each segment
+        ctx.font = (L.mob ? '600 9px' : '600 10px') + ' "Space Mono", monospace'; ctx.fillStyle = sel ? C.blue : C.dim; ctx.textAlign = 'center';
+        ctx.fillText(String(i + 1).padStart(2, '0'), (x0 + x1) / 2, Hh - 12);
+        hits.push({ type:'era', i, x0, x1, y0: cy - 50, y1: Hh });
+        if (sel && o > .6){
+          // start marker like the year flag
+          ctx.globalAlpha = o; ctx.strokeStyle = 'rgba(246,241,231,.18)'; ctx.beginPath(); ctx.moveTo(x0 + .5, 8); ctx.lineTo(x0 + .5, Hh - 28); ctx.stroke();
+          ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(246,241,231,.55)';
+          ctx.font = '300 ' + (L.mob ? 18 : 26) + 'px Inter, sans-serif'; ctx.fillText('▸ ' + er.start_date.year, x0 + 8, L.mob ? 26 : 36);
+          ctx.font = '600 ' + (L.mob ? 9 : 11) + 'px Inter, sans-serif'; ctx.fillText(eraName(er).replace(/\s*\(.*\)/, '').toUpperCase(), x0 + 10, L.mob ? 40 : 54);
+          const n = mems.length, span = (x1 - x0) - 60;
+          mems.forEach((ei, k) => {
+            const mx = x0 + 40 + (n > 1 ? span * k / (n - 1) : span / 2);
+            const top = (L.mob ? 64 : 84) + 26 * Math.sin(k / Math.max(n - 1, 1) * Math.PI * .9 + .3) * (L.mob ? .6 : 1);
+            const isA = ei === cur, isH = hover && hover.type === 'mem' && hover.ei === ei;
+            const stemEnd = cy - amp * Math.abs(Math.sin(mx * freq + i * 1.7)) - 6;
+            ctx.globalAlpha = o * (isA ? 1 : .55); ctx.strokeStyle = isA ? C.red : 'rgba(182,198,219,.6)'; ctx.lineWidth = isA ? 2 : 1;
+            ctx.beginPath(); ctx.moveTo(mx, top + 8); ctx.lineTo(mx, Math.max(top + 14, stemEnd)); ctx.stroke(); ctx.lineWidth = 1;
+            const d = isA ? 8 : isH ? 7 : 5.5;
+            ctx.globalAlpha = o; ctx.fillStyle = isA ? C.red : isH ? C.ink : 'rgba(182,198,219,.85)';
+            ctx.beginPath(); ctx.moveTo(mx, top - d); ctx.lineTo(mx + d, top); ctx.lineTo(mx, top + d); ctx.lineTo(mx - d, top); ctx.closePath(); ctx.fill();
+            if (events[ei].tier === 'major' && !isA){ ctx.strokeStyle = C.blue; ctx.stroke(); }
+            hits.push({ type:'mem', ei, x0: mx - 11, x1: mx + 11, y0: top - 14, y1: Math.max(top + 22, stemEnd) });
+            if (isA) actX.x = mx;
+          });
+          // active memory collar on the helix
+          if (actX.x > 0){
+            for (let dx = -26; dx <= 26; dx += 4){
+              const x = actX.x + dx, ph = x * freq + i * 1.7;
+              for (let s = 0; s < 2; s++){
+                const z = Math.cos(ph + s * Math.PI), y = cy + amp * Math.sin(ph + s * Math.PI);
+                hexPlate(x, y, 5.5, 9 * (.6 + .4 * (z + 1) / 2), C.red, (.35 + .5 * (z + 1) / 2) * o * (1 - Math.abs(dx) / 34));
+              }
+            }
+          }
+        }
+      });
+      ctx.globalAlpha = 1;
+      return actX.x;
+    }
+    function animate(){
+      cancelAnimationFrame(raf);
+      const t0 = performance.now(), from = open.slice(), dur = RM ? 0 : 420;
+      const tick = now => {
+        const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+        open = from.map((v, i) => v + (target[i] - v) * e);
+        const ax = draw();
+        if (k < 1) raf = requestAnimationFrame(tick); else follow(ax);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function follow(ax){
+      if (ax < 0) return;
+      const vw = scroller.clientWidth, left = scroller.scrollLeft;
+      if (ax < left + 60 || ax > left + vw - 60) scroller.scrollTo({ left: Math.max(0, ax - vw / 2), behavior: RM ? 'auto' : 'smooth' });
+    }
+    function label(){
+      const ev = events[cur], e = eraIdx(ev), mems = memOf(e), m = mems.indexOf(cur);
+      $('dl-seq').textContent = e + 1; $('dl-era').textContent = eraName(eras[e]).replace(/\s*\(.*\)/, '');
+      $('dl-mem').textContent = m >= 0 ? m + 1 : '–'; $('dl-of').textContent = '/ ' + mems.length;
+      $('dl-head').textContent = ev.text.headline;
+      $('dl-place').textContent = [ev.location && ev.location.place, ev.display_date].filter(Boolean).join(', ');
+      const box = $('dna-label'); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+    }
+    function sync(){
+      const e = eraIdx(events[cur]);
+      label();
+      if (e !== selEra){ selEra = e; target = eras.map((_, i) => i === e ? 1 : 0); animate(); }
+      else follow(draw());
+    }
+    function at(ev){
+      const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      return hits.filter(h => h.type === 'mem').find(h => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1)
+          || hits.find(h => h.type === 'era' && x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) || null;
+    }
+    function showTip(h, ev){
+      if (!h || (h.type === 'era' && h.i === selEra)){ tip.hidden = true; return; }
+      const box = $('dna').getBoundingClientRect();
+      if (h.type === 'mem'){
+        const e = events[h.ei], im = e.media && (e.media.thumb || e.media.url);
+        tip.innerHTML = (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><span class="dt-k">Memory ' + (memOf(selEra).indexOf(h.ei) + 1) + '</span><b>'
+          + esc(e.text.headline) + '</b><span class="dt-p">' + esc([e.location && e.location.place, e.display_date].filter(Boolean).join(', ')) + '</span></div>';
+      } else {
+        const er = eras[h.i];
+        tip.innerHTML = '<div><span class="dt-k">Sequence ' + (h.i + 1) + '</span><b>' + esc(eraName(er).replace(/\s*\(.*\)/, '')) + '</b><span class="dt-p">'
+          + er.start_date.year + ' – ' + er.end_date.year + ' · ' + memOf(h.i).length + ' memories</span></div>';
+      }
+      tip.hidden = false;
+      const tw = tip.offsetWidth, x = Math.min(Math.max(8, ev.clientX - box.left + 14), box.width - tw - 8);
+      tip.style.left = x + 'px'; tip.style.top = Math.max(8, ev.clientY - box.top - tip.offsetHeight - 14) + 'px';
+    }
+    cv.addEventListener('pointermove', ev => {
+      if (ev.pointerType === 'touch') return;
+      const h = at(ev), key = h && (h.type + (h.ei ?? h.i)), old = hover && (hover.type + (hover.ei ?? hover.i));
+      cv.style.cursor = h ? 'pointer' : 'default';
+      if (key !== old){ hover = h; draw(); }
+      showTip(h, ev);
+    });
+    cv.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; draw(); });
+    cv.addEventListener('click', ev => {
+      const h = at(ev); tip.hidden = true;
+      if (!h) return;
+      if (h.type === 'mem') go(h.ei);
+      else if (h.i !== selEra){ const m = memOf(h.i); if (m.length) go(m[0]); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.target.closest('input,textarea') || currentView !== 'timeline' || dnaHook !== self2d) return;
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      const n = Math.min(eras.length - 1, Math.max(0, selEra + (e.key === 'ArrowDown' ? 1 : -1)));
+      if (n === selEra) return;
+      const m = memOf(n); if (m.length){ e.preventDefault(); go(m[0]); }
+    });
+    let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => draw()); });
+    const self2d = { sync, draw };
+    return self2d;
+  })();
+
+
+  // ================= 3D HELIX (Three.js, loads after first paint; 2D canvas stays as fallback) =================
+  function startHelix3D(){
+    if (window.__noGL) return;
+    const probe = document.createElement('canvas');
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+    import('https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js').then(THREE => {
+      const host = $('dna'), scroller = $('dna-scroll'), tip = $('dna-tip');
+      const stage = document.createElement('div'); stage.className = 'dna-stage';
+      const cv = document.createElement('canvas'); cv.className = 'dna-gl';
+      const ov = document.createElement('div'); ov.className = 'dna-ov';
+      const sweep = document.createElement('div'); sweep.className = 'dna-sweep';
+      const bp = document.createElement('button'), bn = document.createElement('button');
+      bp.type = bn.type = 'button'; bp.className = 'dna-nav prev'; bn.className = 'dna-nav next'; bp.innerHTML = '&#8592;'; bn.innerHTML = '&#8594;';
+      bp.setAttribute('aria-label', 'Previous memory'); bn.setAttribute('aria-label', 'Next memory');
+      bp.onclick = () => $('btn-prev').click(); bn.onclick = () => $('btn-next').click();
+      stage.append(cv, ov, sweep, bp, bn);
+      stage.addEventListener('pointermove', () => { if (performance.now() > liveUntil - 3000) kick(); }); scroller.after(stage);
+      const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+      const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x060e19, 560, 700);
+      const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
+      scene.add(new THREE.AmbientLight(0xc8d8ee, 1.05));
+      const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-.4, .9, 1); scene.add(key);
+      const rim = new THREE.DirectionalLight(0x7ab4ff, 1.6); rim.position.set(.6, -.5, -1); scene.add(rim);
+      const MAX = 5200;
+      const plateGeo = new THREE.CylinderGeometry(1, 1, 1, 6); plateGeo.rotateZ(Math.PI / 2);
+      const mat = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .12, emissive: 0x0d2442, emissiveIntensity: .6 });
+      const plates = new THREE.InstancedMesh(plateGeo, mat, MAX); plates.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      plates.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); plates.frustumCulled = false; scene.add(plates);
+      const rungGeo = new THREE.BoxGeometry(.8, 1, .8);
+      const rungs = new THREE.InstancedMesh(rungGeo, new THREE.MeshBasicMaterial({ color: 0x7cc0ff, transparent: true, opacity: .18 }), 900);
+      rungs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rungs.frustumCulled = false; scene.add(rungs);
+      const dustN = 160, dustPos = new Float32Array(dustN * 3);
+      for (let i = 0; i < dustN; i++){ dustPos[i*3] = Math.random() * 3000 - 200; dustPos[i*3+1] = (Math.random() - .5) * 260; dustPos[i*3+2] = (Math.random() - .5) * 200; }
+      const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xb8deff, size: 1.6, transparent: true, opacity: .35, sizeAttenuation: false }));
+      dust.frustumCulled = false; scene.add(dust);
+      const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color();
+      const cGrey = new THREE.Color(0x3a5b86), cBlue = new THREE.Color(0x7cc0ff), cRed = new THREE.Color(0xff6b5e), cWhite = new THREE.Color(0xeef4fb);
+      let W = 0, Hh = 0, mob = false, selEra = -1, open = eras.map(() => 0), openV = eras.map(() => 0), target = eras.map(() => 0);
+      let liveUntil = 0, camX = 0, camV = 0, camT = 0, drag = 0, dragV = 0, hoverEra = -1, hoverMem = -1, running = false, onScreen = true, last = 0, rot = 0, pulse = 0;
+      let mems = [], memEls = [], eraEls = [], flag = null;
+      const eraIdx = ev => Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
+      const memOf = e => { const v = new Set(visible()); return events.map((x, i) => i).filter(i => events[i].group === eraName(eras[e]) && v.has(i)); };
+      const short = er => eraName(er).replace(/\s*\(.*\)/, '');
+      function resize(){
+        mob = innerWidth < 720; W = stage.clientWidth; Hh = mob ? 230 : 320;
+        stage.style.height = Hh + 'px'; renderer.setSize(W, Hh, false); cv.style.width = W + 'px'; cv.style.height = Hh + 'px';
+        cam.left = -W / 2; cam.right = W / 2; cam.top = Hh / 2; cam.bottom = -Hh / 2; cam.position.z = 600; cam.updateProjectionMatrix();
+      }
+      function layout(){
+        const closed = mob ? 46 : 74, n = mems.length, sp = mob ? 30 : 38;
+        const padL = mob ? 0 : Math.min(430, W * .33);
+        const want = Math.max(W - padL - closed * (eras.length - 1) - 40, n * sp + 90);
+        const xs = []; let x = 0;
+        eras.forEach((er, i) => { const w = closed + (want - closed) * open[i]; xs.push([x, x + w]); x += w; });
+        return { xs, padL, total: x };
+      }
+      function memX(L, k){
+        const [x0, x1] = L.xs[selEra], n = mems.length, span = (x1 - x0) - 80;
+        return x0 + 45 + (n > 1 ? span * k / (n - 1) : span / 2);
+      }
+      const cy = () => mob ? -22 : -34;
+      const toScreen = x => x - camX - drag + W / 2;
+      function buildOverlay(){
+        ov.innerHTML = ''; memEls = []; eraEls = [];
+        flag = document.createElement('div'); flag.className = 'dna-flag';
+        flag.innerHTML = '<span>&#9656; ' + eras[selEra].start_date.year + '</span><small>' + esc(short(eras[selEra])) + '</small>';
+        ov.appendChild(flag);
+        eras.forEach((er, i) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'dna-era' + (i === selEra ? ' on' : '');
+          b.innerHTML = '<span>' + String(i + 1).padStart(2, '0') + '</span>';
+          b.setAttribute('aria-label', 'Sequence ' + (i + 1) + ': ' + short(er));
+          b.addEventListener('click', () => { if (i !== selEra){ const m = memOf(i); if (m.length) go(m[0]); } });
+          b.addEventListener('pointerenter', ev => { hoverEra = i; if (i !== selEra) showTip({ era: i }, b); });
+          b.addEventListener('pointerleave', () => { hoverEra = -1; tip.hidden = true; });
+          ov.appendChild(b); eraEls.push(b);
+        });
+        mems.forEach((ei, k) => {
+          const e = events[ei], b = document.createElement('button');
+          b.type = 'button'; b.className = 'dna-mem' + (e.tier === 'major' ? ' major' : '');
+          b.style.setProperty('--d', (RM ? 0 : Math.min(k, 40) * 14) + 'ms');
+          b.setAttribute('aria-label', 'Memory ' + (k + 1) + ': ' + e.text.headline + ', ' + e.display_date);
+          b.innerHTML = '<i></i>';
+          b.addEventListener('click', () => go(ei));
+          b.addEventListener('pointerenter', () => { hoverMem = ei; showTip({ ei, k }, b); });
+          b.addEventListener('pointerleave', () => { hoverMem = -1; tip.hidden = true; });
+          b.addEventListener('focus', () => showTip({ ei, k }, b));
+          b.addEventListener('blur', () => { tip.hidden = true; });
+          ov.appendChild(b); memEls.push(b);
+        });
+      }
+      function showTip(h, el){
+        if (h.era !== undefined){
+          const er = eras[h.era];
+          tip.innerHTML = '<div><span class="dt-k">Sequence ' + (h.era + 1) + '</span><b>' + esc(short(er)) + '</b><span class="dt-p">'
+            + er.start_date.year + ' – ' + er.end_date.year + ' · ' + memOf(h.era).length + ' memories</span></div>';
+        } else {
+          const e = events[h.ei], m = e.media || {}, im = m.tip || m.thumb || m.url;
+          tip.innerHTML = (im ? '<img src="' + esc(im) + '" alt=""' + (m.url ? ' data-f="' + esc(m.url) + '" onerror="if(this.dataset.f&&this.src!==this.dataset.f){this.src=this.dataset.f}else{this.remove()}"' : '') + '>' : '')
+            + '<div><span class="dt-k">Memory ' + (h.k + 1) + ' &middot; ' + esc(e.display_date) + '</span><b>' + esc(e.text.headline) + '</b><span class="dt-p">'
+            + esc((e.location && e.location.place) || e.category || '') + '</span></div>';
+        }
+        tip.hidden = false;
+        const hb = host.getBoundingClientRect(), r = el.getBoundingClientRect(), tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(8, r.left - hb.left + r.width / 2 - tw / 2), hb.width - tw - 8) + 'px';
+        tip.style.top = Math.max(6, r.top - hb.top - tip.offsetHeight - 12) + 'px';
+      }
+      function frame(now){
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        const live = now < liveUntil; if (!RM && live) rot += dt * .35;
+        pulse += dt;
+        // springs
+        const k = 90, d = 2 * Math.sqrt(k) * .92;
+        let moving = false;
+        for (let i = 0; i < open.length; i++){
+          const a = k * (target[i] - open[i]) - d * openV[i]; openV[i] += a * dt; open[i] += openV[i] * dt;
+          if (Math.abs(target[i] - open[i]) > .001 || Math.abs(openV[i]) > .001) moving = true; else { open[i] = target[i]; openV[i] = 0; }
+        }
+        const L = layout();
+        const ai = mems.indexOf(cur), ax = ai >= 0 ? memX(L, ai) : (L.xs[Math.max(selEra,0)][0] + L.xs[Math.max(selEra,0)][1]) / 2;
+        camT = ax - (L.padL + (W - L.padL) * (mob ? .5 : .45)) + W / 2;
+        camT = Math.max(Math.min(camT, L.total - W / 2 + 24), -L.padL + W / 2 - 24);
+        const ck = 40, cd = 2 * Math.sqrt(ck);
+        const ca = ck * (camT - camX) - cd * camV; camV += ca * dt; camX += camV * dt;
+        if (!dragging){ dragV *= .9; drag += dragV * dt * 60; }
+        const minD = -camT + W / 2 - L.total + 60, maxD = -camT + W / 2 - 60;
+        if (drag < Math.min(0, minD) && !dragging) drag += (Math.min(0, minD) - drag) * .15;
+        if (drag > Math.max(0, maxD) && !dragging) drag += (Math.max(0, maxD) - drag) * .15;
+        cam.position.x = camX + drag; cam.position.y = 0; cam.lookAt(camX + drag, 0, 0);
+        // plates
+        const y0 = cy(), step = mob ? 5 : 4.2; let n = 0, r = 0;
+        for (let e = 0; e < eras.length; e++){
+          const [x0, x1] = L.xs[e], o = open[e], sel = e === selEra;
+          const amp = 9 + 38 * o, freq = .11 - .072 * o, hov = e === hoverEra ? .35 : 0;
+          for (let x = x0 + 1; x < x1 - 1 && n < MAX - 2; x += step){
+            const sx = toScreen(x); if (sx < -60 || sx > W + 60){ continue; }
+            const ph0 = x * freq + e * 1.7 + rot * (.6 + .4 * (1 - o));
+            const near = ax > 0 && sel ? Math.max(0, 1 - Math.abs(x - ax) / 34) : 0;
+            for (let s = 0; s < 2; s++){
+              const ph = ph0 + s * Math.PI;
+              V.set(x, y0 + amp * Math.sin(ph), amp * Math.cos(ph));
+              E.set(ph, 0, 0); Q.setFromEuler(E);
+              const swell = 1 + near * .9 + .06 * Math.sin(pulse * 2 + x * .05) * o;
+              S.set(step * .82, (2.6 + 7.5 * o) * swell, 1.6 + 3.2 * o);
+              M.compose(V, Q, S); plates.setMatrixAt(n, M);
+              col.copy(cGrey).lerp(cBlue, Math.min(1, o * 1.1 + hov));
+              if (near) col.lerp(cRed, Math.min(1, near * 1.6));
+              col.multiplyScalar(.42 + .58 * (Math.cos(ph) + 1) / 2);
+              if (hoverMem >= 0 && sel){ const hx = memX(L, mems.indexOf(hoverMem)); const nh = Math.max(0, 1 - Math.abs(x - hx) / 22); if (nh) col.lerp(cWhite, nh * .7); }
+              plates.setColorAt(n, col); n++;
+            }
+            if (o > .35 && r < 899 && Math.round((x - x0) / step) % 5 === 0){
+              const ph = ph0; V.set(x, y0, 0); E.set(ph, 0, 0); Q.setFromEuler(E); S.set(1, amp * 2 * Math.abs(1), 1);
+              M.compose(V, Q, S); rungs.setMatrixAt(r++, M);
+            }
+          }
+        }
+        plates.count = n; rungs.count = r; plates.instanceMatrix.needsUpdate = true; plates.instanceColor.needsUpdate = true; rungs.instanceMatrix.needsUpdate = true;
+        dust.rotation.x = rot * .05; dust.position.x = (camX + drag) * .35;
+        renderer.render(scene, cam);
+        // overlay
+        const top = mob ? 70 : 96;
+        mems.forEach((ei, k2) => {
+          const el = memEls[k2]; if (!el) return;
+          const x = toScreen(memX(L, k2)), lift = (mob ? 14 : 24) * Math.sin(k2 / Math.max(mems.length - 1, 1) * Math.PI * .9 + .3);
+          const ty = top - lift, stem = Math.max(10, Hh / 2 - y0 - (9 + 38 * open[selEra]) - ty - 24);
+          el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
+          el.style.setProperty('--stem', stem.toFixed(0) + 'px');
+          el.style.opacity = open[selEra] > .5 && x > (mob ? -20 : L.padL - 10) && x < W + 20 ? '' : '0';
+          el.style.pointerEvents = el.style.opacity === '0' ? 'none' : '';
+          el.classList.toggle('on', ei === cur);
+        });
+        eraEls.forEach((el, i) => { const [a, b] = L.xs[i]; el.style.transform = 'translate3d(' + toScreen(a).toFixed(1) + 'px,0,0)'; el.style.width = (b - a) + 'px'; });
+        if (flag){ flag.style.transform = 'translate3d(' + toScreen(L.xs[selEra][0]).toFixed(1) + 'px,0,0)'; flag.style.opacity = open[selEra] > .6 ? 1 : 0; }
+        const settled = !moving && Math.abs(camT - camX) < .3 && Math.abs(camV) < .3 && Math.abs(dragV) < .05;
+        if (onScreen && (!settled || (!RM && now < liveUntil))) requestAnimationFrame(frame); else running = false;
+      }
+      function kick(){ liveUntil = performance.now() + 4000; if (!running && onScreen){ running = true; last = 0; requestAnimationFrame(frame); } }
+      function sync(){
+        const e = eraIdx(events[cur]);
+        $('dl-seq').textContent = e + 1; $('dl-era').textContent = short(eras[e]);
+        const m = memOf(e), mi = m.indexOf(cur);
+        $('dl-mem').textContent = mi >= 0 ? mi + 1 : '–'; $('dl-of').textContent = '/ ' + m.length;
+        $('dl-head').textContent = events[cur].text.headline;
+        $('dl-place').textContent = [events[cur].location && events[cur].location.place, events[cur].display_date].filter(Boolean).join(', ');
+        const box = $('dna-label'); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+        sweep.classList.remove('run'); void sweep.offsetWidth; sweep.classList.add('run');
+        drag = 0; dragV = 0;
+        if (e !== selEra || m.length !== mems.length){ selEra = e; mems = m; target = eras.map((_, i) => i === e ? 1 : 0); buildOverlay(); }
+        kick();
+      }
+      const dragging = false;
+      document.addEventListener('keydown', e => {
+        if (e.target.closest('input,textarea') || currentView !== 'timeline' || dnaHook !== api) return;
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        const nx = Math.min(eras.length - 1, Math.max(0, selEra + (e.key === 'ArrowDown' ? 1 : -1)));
+        if (nx === selEra) return; const m = memOf(nx); if (m.length){ e.preventDefault(); go(m[0]); }
+      });
+      new IntersectionObserver(es => { onScreen = es[0].isIntersecting && !document.hidden; if (onScreen) kick(); }).observe(stage);
+      document.addEventListener('visibilitychange', () => { onScreen = !document.hidden; if (onScreen) kick(); });
+      addEventListener('resize', () => { resize(); kick(); });
+      const api = { sync };
+      resize(); host.classList.add('gl'); dnaHook = api; sync();
+    }).catch(() => {});
+  }
+  (window.requestIdleCallback || (f => setTimeout(f, 300)))(startHelix3D);
+
+
+  // ================= SEQUENCE CARDS + CHRONO SCRUBBER =================
+  (function(){
+    const seqBox = $('seqs'), track = $('chrono-track'), ctip = $('chrono-tip');
+    if (!seqBox || !track) return;
+    const shortN = er => eraName(er).replace(/\s*\(.*\)/, '');
+    const inEra = (er) => events.map((e, i) => i).filter(i => events[i].group === eraName(er));
+    const seqEls = eras.map((er, i) => {
+      const ids = inEra(er);
+      const cov = ids.map(k => events[k]).find(e => e.tier === 'major' && e.media && e.media.tip) || ids.map(k => events[k]).find(e => e.media && e.media.tip);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'seq';
+      b.setAttribute('aria-label', 'Sequence ' + (i + 1) + ': ' + shortN(er) + ', ' + er.start_date.year + ' to ' + er.end_date.year);
+      b.innerHTML = (cov ? '<img src="' + esc(cov.media.tip) + '" alt="" loading="lazy" decoding="async">' : '')
+        + '<span class="seq-n">Sequence ' + String(i + 1).padStart(2, '0') + '</span>'
+        + '<span class="seq-name">' + esc(shortN(er)) + '</span>'
+        + '<span class="seq-y">' + er.start_date.year + ' &ndash; ' + er.end_date.year + '<em>' + ids.length + ' memories</em></span>';
+      b.addEventListener('click', () => { const v = new Set(visible()); const m = ids.filter(k => v.has(k)); if (m.length) go(m[0]); });
+      seqBox.appendChild(b); return b;
+    });
+    const ticks = []; const bands = [];
+    eras.forEach((er, i) => {
+      const ids = inEra(er), band = document.createElement('div'); band.className = 'cband'; band.style.flexGrow = Math.max(ids.length, 6);
+      band.innerHTML = '<span class="cband-l">' + er.start_date.year + '</span>';
+      ids.forEach((k, j) => {
+        const e = events[k], t = document.createElement('button'); t.type = 'button';
+        t.className = 'ctick' + (e.tier === 'major' ? ' major' : ''); t.style.left = ((j + .5) / ids.length * 100) + '%';
+        t.setAttribute('aria-label', e.display_date + ': ' + e.text.headline);
+        t.addEventListener('click', () => go(k));
+        t.addEventListener('pointerenter', () => showC(k, t)); t.addEventListener('focus', () => showC(k, t));
+        t.addEventListener('pointerleave', () => { ctip.hidden = true; }); t.addEventListener('blur', () => { ctip.hidden = true; });
+        band.appendChild(t); ticks[k] = t;
+      });
+      const ph = document.createElement('span'); ph.className = 'cplay'; band.appendChild(ph);
+      track.appendChild(band); bands.push(band);
+    });
+    function showC(k, t){
+      const e = events[k], m = e.media || {}, im = m.tip || m.thumb;
+      ctip.innerHTML = (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><span class="dt-k">' + esc(e.display_date) + '</span><b>' + esc(e.text.headline) + '</b></div>';
+      ctip.hidden = false;
+      const box = $('chrono').getBoundingClientRect(), r = t.getBoundingClientRect(), w = ctip.offsetWidth;
+      ctip.style.left = Math.min(Math.max(6, r.left - box.left - w / 2), box.width - w - 6) + 'px';
+    }
+    function sync(filtered){
+      const ev = events[cur], ei = Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
+      seqEls.forEach((b, i) => { b.classList.toggle('on', i === ei); b.setAttribute('aria-current', i === ei ? 'true' : 'false'); });
+      const v = new Set(visible());
+      ticks.forEach((t, k) => { if (!t) return; t.classList.toggle('on', k === cur); t.classList.toggle('dim', !v.has(k)); });
+      bands.forEach((b, i) => {
+        b.classList.toggle('on', i === ei);
+        const ph = b.querySelector('.cplay');
+        if (i === ei && ticks[cur]){ ph.style.left = ticks[cur].style.left; ph.style.opacity = 1; } else ph.style.opacity = 0;
+      });
+      $('chrono-year').textContent = ev.display_date;
+      $('chrono-count').textContent = (events.indexOf(ev) + 1) + ' of ' + events.length + ' memories';
+      const sb = seqEls[ei]; if (sb && seqBox.scrollWidth > seqBox.clientWidth){ const l = sb.offsetLeft - (seqBox.clientWidth - sb.offsetWidth) / 2; seqBox.scrollTo({ left: l, behavior: 'smooth' }); }
+      const t = ticks[cur], sc = track.parentElement;
+      if (t && sc.scrollWidth > sc.clientWidth){ const r = t.getBoundingClientRect(), br = sc.getBoundingClientRect(); if (r.left < br.left + 40 || r.right > br.right - 40) sc.scrollBy({ left: r.left - br.left - br.width / 2, behavior: 'smooth' }); }
+    }
+    hooks.push(sync);
+  })();
+
+  // ================= INIT =================
+  buildIndex();
+  initSwipe();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const hi = hash ? events.findIndex(e => e.unique_id === hash) : -1;
+  go(hi >= 0 ? hi : 0, false);
+  // Playbook anchors moved to fake-news.html; forward any old shared link.
+  if (hash.indexOf('pb-') === 0) location.replace('fake-news.html#' + hash);
+  // a shared profile link opens the codex on that person
+  if (hash.indexOf('who-') === 0){
+    const want = hash.slice(4);
+    const p = persons.find(x => slug(x.name) === want);
+    if (p) requestAnimationFrame(() => { setView('codex'); openPerson(p.name); });
+  }
+  requestAnimationFrame(() => placeIndicator(document.querySelector('.tab.active')));
+})();
+</script>
+</body>
+</html>

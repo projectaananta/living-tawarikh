@@ -183,7 +183,7 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
 <div class="bar"><b>Archive</b><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Browse</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Sequence</span><span><kbd>/</kbd>Search</span></div>
 <div class="htip" id="htip" hidden></div><div class="cx" id="cx" hidden><div class="cxp" id="cxp"></div></div><div class="mockflag">Mockup C &middot; Archive</div>
 <script type="module">
-import { load, esc, img, big, place, helix, fit, bigTag } from './common.js';
+import { load, esc, img, big, place, helix, fit, bigTag } from './common.js?v=m3';
 const { D, eras } = await load();
 const PP = D.persons; PP.forEach(p => { if (p.photo) p.photo = '../' + p.photo; }); const PBY = Object.fromEntries(PP.map(p => [p.name, p]));
 const rel = u => u && !/^(https?:|data:|\.\.\/)/.test(u) ? '../' + u : u;

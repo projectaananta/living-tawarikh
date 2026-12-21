@@ -1,7 +1,7 @@
 
 // shared helpers for layout mockups
 export async function load(){
-  const D = await (await fetch('../timeline-data.json?v=m1')).json();
+  const D = await (await fetch(new URL('../timeline-data.json?v=m3', import.meta.url))).json();
   const eras = D.eras.map((er, i) => {
     const name = er.text.headline;
     const evs = D.events.filter(e => e.group === name);
