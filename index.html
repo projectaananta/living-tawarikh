@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt2" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt2">
+<link rel="preload" href="timeline-data.json?v=lt3" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt3">
 </head>
 <body>
 <div class="frame">
@@ -42,7 +42,8 @@
     <button class="tab" data-view="codex" role="tab"><span class="tnum">02</span>Codex</button>
     <button class="tab" data-view="index" role="tab"><span class="tnum">03</span>Index</button>
     <button class="tab" data-view="dossier" role="tab"><span class="tnum">04</span>Dossier</button>
-    <button class="tab" data-view="latest" role="tab"><span class="tnum">05</span>Latest</button>
+    <button class="tab" data-view="factcheck" role="tab"><span class="tnum">05</span>Fact Check</button>
+    <button class="tab" data-view="latest" role="tab"><span class="tnum">06</span>Latest</button>
     <div class="tab-indicator" id="tab-indicator"></div>
   </div>
 
@@ -142,10 +143,18 @@
     </div>
   </section>
 
+  <!-- ============ FACT CHECK VIEW ============ -->
+  <section class="view" id="view-factcheck" aria-label="Fact check">
+    <div class="fc-intro">
+      <p>The false stories told about Sikhs most often, ranked by how many times the <a href="https://sikhdisinfolab.ca" target="_blank" rel="noopener">Sikh Disinformation Lab</a> has caught each one in the news and on social media. Each card says what the claim is, how to spot it, and links to the Lab's evidence.</p>
+    </div>
+    <ol class="fc-list" id="fc-list"></ol>
+  </section>
+
   <!-- ============ LATEST VIEW ============ -->
   <section class="view" id="view-latest" aria-label="Latest from the sources">
     <div class="lt-bar">
-      <input id="lt-q" type="search" autocomplete="off" placeholder="Search every Baaz, SikhRI and Ramblings and Liv Forum piece&hellip;" aria-label="Search the sources">
+      <input id="lt-q" type="search" autocomplete="off" placeholder="Search every Baaz, SikhRI and Ramblings, Liv Forum and Disinformation Lab piece&hellip;" aria-label="Search the sources">
       <div class="lt-chips" id="lt-chips" role="group" aria-label="Filter by source"></div>
     </div>
     <p class="lt-meta" id="lt-meta"></p>
@@ -195,7 +204,7 @@
   <footer>
     <div>
       Built from the <a href="https://sikhri.org" target="_blank" rel="noopener">Sikh Research Institute</a> and
-      <a href="https://www.baaznews.org" target="_blank" rel="noopener">Baaz News</a> archives, plus <a href="https://ramblingsofasikh.substack.com" target="_blank" rel="noopener">Ramblings of a Sikh</a> and <a href="https://livforum.org" target="_blank" rel="noopener">Liv Forum</a>.
+      <a href="https://www.baaznews.org" target="_blank" rel="noopener">Baaz News</a> archives, plus <a href="https://ramblingsofasikh.substack.com" target="_blank" rel="noopener">Ramblings of a Sikh</a>, <a href="https://livforum.org" target="_blank" rel="noopener">Liv Forum</a> and the <a href="https://sikhdisinfolab.ca" target="_blank" rel="noopener">Sikh Disinformation Lab</a>.
       Timeline data model follows the <a href="https://timeline.knightlab.com" target="_blank" rel="noopener">Knightlab TimelineJS</a> JSON format.
     </div>
     <div class="f-links">
@@ -254,7 +263,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt2');
+    const res = await fetch('timeline-data.json?v=lt3');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -369,7 +378,7 @@
 
   // ================= MASTHEAD =================
   $('tl-title').textContent = 'Living Tawarikh';
-  $('tl-intro').textContent = 'Sikh history from Guru Nanak in 1469 to this week. Built from the archives of SikhRI, Baaz, Ramblings of a Sikh and Liv Forum, with new writing from all four added every day.';
+  $('tl-intro').textContent = 'Sikh history from Guru Nanak in 1469 to this week. Built from SikhRI, Baaz, Ramblings of a Sikh, Liv Forum and the Sikh Disinformation Lab, with new writing from all five added every day.';
   document.title = "Living Tawarikh: " + DATA.title.text.headline;
 
   // ================= TAB SWITCHER =================
@@ -388,6 +397,7 @@
     const btn = document.querySelector('.tab[data-view="' + name + '"]');
     if (btn) placeIndicator(btn);
     if (name === 'latest' && !latestBuilt) buildLatest();
+    if (name === 'factcheck' && !fcBuilt) buildFactCheck();
     if (name === 'codex' && !codexBuilt) buildCodex();
     if (name === 'dossier' && !dossierBuilt) buildDossier();
   }
@@ -779,12 +789,27 @@
     el.addEventListener('touchend', e => { const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0;
       if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ const b=$(dx<0?'cd-next':'cd-prev'); if(b && b.onclick) b.onclick(); } }, {passive:true});
   })();
+
+  // ================= FACT CHECK (Sikh Disinformation Lab narratives) =================
+  let fcBuilt = false;
+  function buildFactCheck(){
+    fcBuilt = true;
+    const e2 = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const list = DATA.narratives || [];
+    $('fc-list').innerHTML = list.map((n, i) =>
+      '<li class="fc-card"><div class="fc-rank" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</div>'
+      + '<h3>' + e2(n.name) + '</h3>'
+      + '<p class="fc-claim">' + e2(n.claim) + '</p>'
+      + '<p class="fc-tell"><span>How to spot it</span>' + e2(n.tell) + '</p>'
+      + '<div class="fc-foot"><span class="fc-count"><b>' + (n.news + n.social) + '</b> cases · ' + n.news + ' news, ' + n.social + ' social</span>'
+      + '<a href="' + (/^https:\/\//.test(n.url) ? e2(n.url) : '#') + '" target="_blank" rel="noopener">The evidence &#8599;</a></div></li>').join('');
+  }
   // ================= LATEST (daily feed from the sources) =================
   let latestBuilt = false;
   async function buildLatest(){
     latestBuilt = true;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const NAMES = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh', livforum:'Liv Forum'};
+    const NAMES = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh', livforum:'Liv Forum', sdl:'Sikh Disinformation Lab'};
     let posts = [], meta = null;
     try { [posts, meta] = await Promise.all(['data/posts.json','data/meta.json'].map(u => fetch(u, {cache:'no-cache'}).then(r => r.ok ? r.json() : null))); } catch(_){}
     posts = posts || [];

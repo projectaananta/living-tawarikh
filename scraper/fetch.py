@@ -91,6 +91,25 @@ def livforum_page(url):
             "date": date, "type": kind, "paid": False, "image": html.unescape(im.group(1)) if im else "",
             "tags": ["Digest"] if kind == "digest" else [], "author": "", "_text": " ".join(lines)}
 
+def sdl_page(url):
+    pg = get(url)
+    if not pg: return None
+    t = clean((re.search(r"<title>(.*?)</title>", pg, re.S) or [None, ""])[1]).split(" | ")[0]
+    ds = re.search(r'name="description" content="([^"]*)"', pg)
+    desc = html.unescape(ds.group(1)) if ds else ""
+    body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", pg, flags=re.S)
+    lines = [clean(l) for l in re.sub(r"<[^>]+>", "\n", body).splitlines()]
+    date = ""
+    for l in lines:
+        m = re.fullmatch(r"(\d{1,2}) ([A-Z][a-z]+) (\d{4})", l or "")
+        if m and m.group(2) in MONTHS:
+            date = "%s-%02d-%02d" % (m.group(3), MONTHS.index(m.group(2)) + 1, int(m.group(1))); break
+    v = re.search(r"\b(Misleading|Weaponized|False|Unsupported|Verified|Accurate)\b", desc)
+    im = re.search(r'property="og:image" content="([^"]+)"', pg)
+    return {"source": "sdl", "source_name": "Sikh Disinformation Lab", "url": url, "title": t, "subtitle": desc,
+            "date": date, "type": "investigation", "paid": False, "image": im.group(1) if im else "https://sikhdisinfolab.ca/opengraph-image",
+            "tags": [v.group(1)] if v else [], "author": "", "_text": desc}
+
 YEAR = re.compile(r"\b(1[4-9]\d\d|20[0-2]\d)\b")
 
 def main():
@@ -120,6 +139,14 @@ def main():
         p = livforum_page(u); time.sleep(0.5)
         if p and p["title"]:
             texts[u] = p.pop("_text"); posts[u] = p
+    ssm = get("https://sikhdisinfolab.ca/sitemap.xml") or ""
+    surls = sorted(set(re.findall(r"<loc>(https://sikhdisinfolab\.ca/(?:investigations|reports)/[^<]+)</loc>", ssm)))
+    snew = [u for u in surls if u not in old]
+    print("sdl", len(surls), "new", len(snew))
+    for u in snew:
+        p = sdl_page(u); time.sleep(0.5)
+        if p and p["title"]:
+            texts[u] = p.pop("_text"); posts[u] = p
     review = json.loads((DATA / "review.json").read_text()) if (DATA / "review.json").exists() else []
     first_run = not old
     for u, p in posts.items():
@@ -131,7 +158,7 @@ def main():
     out = sorted(posts.values(), key=lambda p: (p.get("date") or "", p["url"]), reverse=True)
     pf.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     (DATA / "review.json").write_text(json.dumps(review, ensure_ascii=False, indent=1))
-    (DATA / "meta.json").write_text(json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "counts": {k: sum(1 for p in out if p["source"] == k) for k in ("baaz", "ramblings", "sikhri", "livforum")}}, indent=1))
+    (DATA / "meta.json").write_text(json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "counts": {k: sum(1 for p in out if p["source"] == k) for k in ("baaz", "ramblings", "sikhri", "livforum", "sdl")}}, indent=1))
     print("total", len(out), "review", len(review))
 
 if __name__ == "__main__":

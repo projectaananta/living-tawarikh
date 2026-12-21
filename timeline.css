@@ -1168,3 +1168,19 @@ h1,#tl-title,.brand .name{font-family:var(--display);font-stretch:125%;font-weig
 @media (hover:none){.lt-hover{display:none}}
 @media (max-width:640px){.lt-list{grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px;scrollbar-width:none}.lt-list::-webkit-scrollbar{display:none}.lt-tile{scroll-snap-align:start}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Fact check */
+.fc-intro{max-width:62ch;color:var(--ink-2);margin:18px 0 18px}
+.fc-intro a{color:var(--accent)}
+.fc-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0}
+.fc-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--panel);border:1px solid var(--line-dim);border-radius:10px;transition:border-color .15s}
+.fc-card:hover,.fc-card:focus-within{border-color:var(--accent-dim)}
+.fc-rank{font:800 2.2rem/1 var(--display);font-stretch:125%;color:var(--accent)}
+.fc-card h3{font:600 1.05rem/1.3 var(--sans);margin:0}
+.fc-claim{color:var(--ink-2);font-size:.95rem}
+.fc-tell{font-size:.92rem;border-left:2px solid var(--accent-2);padding-left:10px}
+.fc-tell span{display:block;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:2px}
+.fc-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;color:var(--ink-3)}
+.fc-foot b{color:var(--ink)}
+.fc-foot a{color:var(--accent);text-decoration:none;white-space:nowrap}
+@media (max-width:640px){.fc-list{grid-auto-flow:column;grid-auto-columns:86%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}.fc-list::-webkit-scrollbar{display:none}.fc-card{scroll-snap-align:start}}
