@@ -18,7 +18,7 @@ body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;
 .list .k{font-size:10px}
 #cv{width:64px;height:100%}
 .view{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:0}
-.view .frameimg{height:100%}
+.view #vimg{height:100%}
 .view .txt{padding:36px 40px;overflow:auto;border-left:1px solid var(--line);background:rgba(12,26,43,.6)}
 .view h1{margin:10px 0 14px;font-size:clamp(24px,2.6vw,38px);line-height:1.12}
 .view p{color:var(--ink2);line-height:1.7;font-size:15.5px}
@@ -33,7 +33,7 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
   .top{position:sticky;top:0;z-index:3;background:var(--bg);flex-wrap:wrap;gap:10px;padding:12px 14px}.tabs{width:100%}
   .wrap{display:block}#cv{display:none}.list{border:0}
   .view{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--bg);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-  .view.open{transform:none}.view .frameimg{height:44vh;flex:none}.view .txt{padding:20px;border:0}
+  .view.open{transform:none}.view #vimg{height:44vh;flex:none}.view .txt{padding:20px;border:0}
   .view .close{display:block!important}
   .bar{display:none}
 }
@@ -164,18 +164,18 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
 @media (min-width:861px){
   .wrap{grid-template-columns:minmax(280px,320px) 132px minmax(0,1fr)!important}
   .view{display:block!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(124,192,255,.3) transparent}
-  .view .frameimg{position:relative;height:clamp(300px,52vh,560px);border-bottom:1px solid var(--line)}
+  .view #vimg{position:relative;height:clamp(300px,52vh,560px);border-bottom:1px solid var(--line)}
   .view .txt{max-width:780px;margin:0 auto;padding:30px 48px 72px;border:0!important;background:none!important;overflow:visible}
   .view h1{font-size:clamp(26px,2.3vw,38px);margin:10px 0 10px;text-wrap:balance}
   .view p{font-size:16.5px;line-height:1.75;max-width:68ch}
 }
-.view .frameimg img.contain{object-fit:contain;width:100%;height:100%}
+.view #vimg img.contain{object-fit:contain;width:100%;height:100%}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 10px;background:linear-gradient(transparent,rgba(3,8,15,.85));font-size:12.5px;line-height:1.4;color:var(--ink2);z-index:2}
 .cap a{color:inherit;text-decoration:none}.cap a:hover{color:var(--ink)}
 .cap span{display:block;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-top:3px}
 .list b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .list .frameimg{border:1px solid rgba(184,222,255,.08)}
-@media (max-width:860px){.view .frameimg{position:relative;height:42vh!important}.cap{font-size:12px}}
+@media (max-width:860px){.view #vimg{position:relative;height:42vh!important}.cap{font-size:12px}}
 </style></head><body>
 <div class="top"><div class="brand"><a class="home" href="https://projectaananta.github.io/" aria-label="Back to Project Aananta"><span aria-hidden="true">&#8592;</span> PROJECT AANANTA</a>LIVING TAWARIKH</div><div class="tabs" id="tabs"></div><div class="srcwrap" style="position:relative"><button class="srcbtn" id="srcbtn" aria-expanded="false">SOURCES <b id="srcn"></b></button><div class="srcp" id="srcp" hidden></div></div><button class="cxbtn" id="cxbtn">CODEX</button><div class="srch"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search events, people, years  ( / )" autocomplete="off" aria-label="Search the timeline"><div class="res" id="res" hidden role="listbox"></div></div></div>
 <div class="wrap"><nav class="list" id="list"></nav><div class="hx" id="hx"><canvas id="hcv"></canvas></div><canvas id="cv"></canvas>
@@ -197,7 +197,7 @@ $('list').addEventListener('click', ev => { const b = ev.target.closest('button'
 function show(k, openSheet){ mi = Math.max(0, Math.min(eras[se].evs.length - 1, k)); const e = eras[se].evs[mi];
   [...$('list').children].forEach((b, j) => b.classList.toggle('on', j === mi)); $('list').children[mi].scrollIntoView({ block: 'nearest' });
   $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade') + cap(e);
-  $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + ((e.sources || []).some(s => !off.has(s.outlet)) ? '<h3 class="rh">SOURCES</h3>' : '') + related(e) + '<div class="meta srcs">' + (e.sources || []).filter(s => !off.has(s.outlet)).map(srcLink).join('') + '</div></div>';
+  $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + related(e) + ((e.sources || []).some(s => !off.has(s.outlet)) ? '<h3 class="rh">SOURCES</h3>' : '') + '<div class="meta srcs">' + (e.sources || []).filter(s => !off.has(s.outlet)).map(srcLink).join('') + '</div></div>';
   hxMem(); if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
 $('close').onclick = () => $('view').classList.remove('open');
 addEventListener('keydown', e => { if ((e.target && e.target.id === 'q') || !$('cx').hidden) return; if (e.key === 'ArrowDown'){ e.preventDefault(); show(mi + 1); } if (e.key === 'ArrowUp'){ e.preventDefault(); show(mi - 1); }
