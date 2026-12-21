@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt7" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt7">
+<link rel="preload" href="timeline-data.json?v=lt8" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt8">
 </head>
 <body>
 <div class="frame">
@@ -275,7 +275,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt7');
+    const res = await fetch('timeline-data.json?v=lt8');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -1594,7 +1594,7 @@
     const ctx = cv.getContext('2d');
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const css = getComputedStyle(document.documentElement);
-    const C = { ink:'#f6f1e7', dim:'#7d90aa', blue:'#7ab4ff', red:'#e2332a', bg:'#050d1a' };
+    const C = { ink:'#eef4fb', dim:'#3a5b86', blue:'#7cc0ff', red:'#ff6b5e', bg:'#060e19' };
     let open = eras.map(() => 0), target = eras.map(() => 0), selEra = -1, hits = [], hover = null, raf = 0, W = 0, Hh = 0;
     const eraIdx = ev => Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
     const memOf = e => events.map((x, i) => i).filter(i => events[i].group === eraName(eras[e]) && visible().includes(i));
@@ -1781,26 +1781,26 @@
       const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
-      const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x050d1a, 560, 700);
+      const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x060e19, 560, 700);
       const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
       scene.add(new THREE.AmbientLight(0xc8d8ee, 1.05));
       const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-.4, .9, 1); scene.add(key);
       const rim = new THREE.DirectionalLight(0x7ab4ff, 1.6); rim.position.set(.6, -.5, -1); scene.add(rim);
       const MAX = 5200;
       const plateGeo = new THREE.CylinderGeometry(1, 1, 1, 6); plateGeo.rotateZ(Math.PI / 2);
-      const mat = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .12, emissive: 0x0b1f3a, emissiveIntensity: .6 });
+      const mat = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .12, emissive: 0x0d2442, emissiveIntensity: .6 });
       const plates = new THREE.InstancedMesh(plateGeo, mat, MAX); plates.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      plates.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); scene.add(plates);
+      plates.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); plates.frustumCulled = false; scene.add(plates);
       const rungGeo = new THREE.BoxGeometry(.8, 1, .8);
-      const rungs = new THREE.InstancedMesh(rungGeo, new THREE.MeshBasicMaterial({ color: 0x7ab4ff, transparent: true, opacity: .22 }), 900);
-      rungs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(rungs);
+      const rungs = new THREE.InstancedMesh(rungGeo, new THREE.MeshBasicMaterial({ color: 0x7cc0ff, transparent: true, opacity: .18 }), 900);
+      rungs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rungs.frustumCulled = false; scene.add(rungs);
       const dustN = 160, dustPos = new Float32Array(dustN * 3);
       for (let i = 0; i < dustN; i++){ dustPos[i*3] = Math.random() * 3000 - 200; dustPos[i*3+1] = (Math.random() - .5) * 260; dustPos[i*3+2] = (Math.random() - .5) * 200; }
       const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x7ab4ff, size: 1.6, transparent: true, opacity: .35, sizeAttenuation: false }));
-      scene.add(dust);
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xb8deff, size: 1.6, transparent: true, opacity: .35, sizeAttenuation: false }));
+      dust.frustumCulled = false; scene.add(dust);
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color();
-      const cGrey = new THREE.Color(0x5d6f88), cBlue = new THREE.Color(0x7ab4ff), cRed = new THREE.Color(0xe2332a), cWhite = new THREE.Color(0xf6f1e7);
+      const cGrey = new THREE.Color(0x3a5b86), cBlue = new THREE.Color(0x7cc0ff), cRed = new THREE.Color(0xff6b5e), cWhite = new THREE.Color(0xeef4fb);
       let W = 0, Hh = 0, mob = false, selEra = -1, open = eras.map(() => 0), openV = eras.map(() => 0), target = eras.map(() => 0);
       let liveUntil = 0, camX = 0, camV = 0, camT = 0, drag = 0, dragV = 0, hoverEra = -1, hoverMem = -1, running = false, onScreen = true, last = 0, rot = 0, pulse = 0;
       let mems = [], memEls = [], eraEls = [], flag = null;
