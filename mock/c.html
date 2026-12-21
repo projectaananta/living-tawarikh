@@ -159,6 +159,23 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
 .brand{display:flex;flex-direction:column;gap:3px}
 .home{font:600 10px var(--mono);letter-spacing:.16em;color:var(--ink3);text-decoration:none;transition:color .15s}
 .home:hover{color:var(--ac)}.home span{display:inline-block;transition:transform .15s}.home:hover span{transform:translateX(-3px)}
+
+/* layout fit v2: one reading column, hero image on top */
+@media (min-width:861px){
+  .wrap{grid-template-columns:minmax(280px,320px) 132px minmax(0,1fr)!important}
+  .view{display:block!important;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(124,192,255,.3) transparent}
+  .view .frameimg{position:relative;height:clamp(300px,52vh,560px);border-bottom:1px solid var(--line)}
+  .view .txt{max-width:780px;margin:0 auto;padding:30px 48px 72px;border:0!important;background:none!important;overflow:visible}
+  .view h1{font-size:clamp(26px,2.3vw,38px);margin:10px 0 10px;text-wrap:balance}
+  .view p{font-size:16.5px;line-height:1.75;max-width:68ch}
+}
+.view .frameimg img.contain{object-fit:contain;width:100%;height:100%}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 10px;background:linear-gradient(transparent,rgba(3,8,15,.85));font-size:12.5px;line-height:1.4;color:var(--ink2);z-index:2}
+.cap a{color:inherit;text-decoration:none}.cap a:hover{color:var(--ink)}
+.cap span{display:block;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-top:3px}
+.list b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.list .frameimg{border:1px solid rgba(184,222,255,.08)}
+@media (max-width:860px){.view .frameimg{position:relative;height:42vh!important}.cap{font-size:12px}}
 </style></head><body>
 <div class="top"><div class="brand"><a class="home" href="https://projectaananta.github.io/" aria-label="Back to Project Aananta"><span aria-hidden="true">&#8592;</span> PROJECT AANANTA</a>LIVING TAWARIKH</div><div class="tabs" id="tabs"></div><div class="srcwrap" style="position:relative"><button class="srcbtn" id="srcbtn" aria-expanded="false">SOURCES <b id="srcn"></b></button><div class="srcp" id="srcp" hidden></div></div><button class="cxbtn" id="cxbtn">CODEX</button><div class="srch"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search events, people, years  ( / )" autocomplete="off" aria-label="Search the timeline"><div class="res" id="res" hidden role="listbox"></div></div></div>
 <div class="wrap"><nav class="list" id="list"></nav><div class="hx" id="hx"><canvas id="hcv"></canvas></div><canvas id="cv"></canvas>
@@ -169,7 +186,8 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
 import { load, esc, img, big, place, helix, fit, bigTag } from './common.js';
 const { D, eras } = await load();
 const PP = D.persons; PP.forEach(p => { if (p.photo) p.photo = '../' + p.photo; }); const PBY = Object.fromEntries(PP.map(p => [p.name, p]));
-eras.forEach(e => e.evs.forEach(x => { if (x.media && x.media.tip) x.media.tip = '../' + x.media.tip; }));
+const rel = u => u && !/^(https?:|data:|\.\.\/)/.test(u) ? '../' + u : u;
+eras.forEach(e => e.evs.forEach(x => { const m = x.media; if (m) ['tip', 'thumb', 'url', 'fallback'].forEach(k => m[k] = rel(m[k])); }));
 let se = 0, mi = 0, ph = 0; const $ = id => document.getElementById(id);
 eras.forEach((e, i) => { const b = document.createElement('button'); b.textContent = String(i + 1).padStart(2, '0') + ' ' + e.short; b.onclick = () => setSeq(i); $('tabs').appendChild(b); });
 function setSeq(i){ se = i; if (!eras[i].evs.length) { [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i)); $('list').innerHTML = '<div class="emp">Every source for this sequence is switched off. Turn one back on under Sources.</div>'; dms.forEach(d => d.remove()); dms = []; return; } [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
@@ -178,7 +196,7 @@ function setSeq(i){ se = i; if (!eras[i].evs.length) { [...$('tabs').children].f
 $('list').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) show(+b.dataset.k, true); });
 function show(k, openSheet){ mi = Math.max(0, Math.min(eras[se].evs.length - 1, k)); const e = eras[se].evs[mi];
   [...$('list').children].forEach((b, j) => b.classList.toggle('on', j === mi)); $('list').children[mi].scrollIntoView({ block: 'nearest' });
-  $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade');
+  $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade') + cap(e);
   $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + ((e.sources || []).some(s => !off.has(s.outlet)) ? '<h3 class="rh">SOURCES</h3>' : '') + related(e) + '<div class="meta srcs">' + (e.sources || []).filter(s => !off.has(s.outlet)).map(srcLink).join('') + '</div></div>';
   hxMem(); if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
 $('close').onclick = () => $('view').classList.remove('open');
@@ -218,6 +236,11 @@ const SN = { baaz: 'Baaz', sikhri: 'SikhRI', ramblings: 'Ramblings of a Sikh', l
 const SO = { baaz: 'baaz', sikhri: 'sikhri', ramblings: 'ramblings', livforum: 'liv', sdl: 'sdl' };
 function related(e){ const rs = (e.related || []).filter(r => !off.has(SO[r.s] || r.s)); if (!rs.length) return '';
   return '<h3 class="rh">RELATED ARTICLES</h3><div class="rel2">' + rs.map(r => '<a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer"><div class="frameimg" style="--bg-img:url(\'' + esc(r.i) + '\')">' + (r.i ? '<img class="contain" loading="lazy" src="' + esc(r.i) + '" alt="">' : '<span class="nb">' + esc((SN[r.s] || r.n || '').slice(0, 1)) + '</span>') + '</div><div><span class="sw">' + esc(SN[r.s] || r.n || '') + (r.d ? ' · ' + esc(r.d.slice(0, 4)) : '') + '</span><b>' + esc(r.t) + '</b></div><span class="ar" aria-hidden="true">&#8599;</span></a>').join('') + '</div>'; }
+
+
+function cap(e){ const m = e.media || {}; if (!m.caption && !m.credit) return '';
+  const t = esc(m.caption || '') + (m.credit ? '<span>' + esc(m.credit) + '</span>' : '');
+  return '<figcaption class="cap">' + (m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t) + '</figcaption>'; }
 
 // ---- people + codex ----
 const short = n => n.replace(/\s*\(.*\)/, '');
