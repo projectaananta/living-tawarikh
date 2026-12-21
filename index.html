@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt8" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt8">
+<link rel="preload" href="timeline-data.json?v=lt9" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt9">
 </head>
 <body>
 <div class="frame">
@@ -275,7 +275,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt8');
+    const res = await fetch('timeline-data.json?v=lt9');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -1884,6 +1884,7 @@
         const L = layout();
         const ai = mems.indexOf(cur), ax = ai >= 0 ? memX(L, ai) : (L.xs[Math.max(selEra,0)][0] + L.xs[Math.max(selEra,0)][1]) / 2;
         camT = ax - (L.padL + (W - L.padL) * (mob ? .5 : .45)) + W / 2;
+        camT = Math.max(Math.min(camT, L.total - W / 2 + 24), -L.padL + W / 2 - 24);
         const ck = 40, cd = 2 * Math.sqrt(ck);
         const ca = ck * (camT - camX) - cd * camV; camV += ca * dt; camX += camV * dt;
         if (!dragging){ dragV *= .9; drag += dragV * dt * 60; }
@@ -1930,7 +1931,8 @@
           const ty = top - lift, stem = Math.max(10, Hh / 2 - y0 - (9 + 38 * open[selEra]) - ty - 24);
           el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
           el.style.setProperty('--stem', stem.toFixed(0) + 'px');
-          el.style.opacity = open[selEra] > .5 && x > -20 && x < W + 20 ? '' : '0';
+          el.style.opacity = open[selEra] > .5 && x > (mob ? -20 : L.padL - 10) && x < W + 20 ? '' : '0';
+          el.style.pointerEvents = el.style.opacity === '0' ? 'none' : '';
           el.classList.toggle('on', ei === cur);
         });
         eraEls.forEach((el, i) => { const [a, b] = L.xs[i]; el.style.transform = 'translate3d(' + toScreen(a).toFixed(1) + 'px,0,0)'; el.style.width = (b - a) + 'px'; });
