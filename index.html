@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt6" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt6">
+<link rel="preload" href="timeline-data.json?v=lt7" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt7">
 </head>
 <body>
 <div class="frame">
@@ -275,7 +275,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt6');
+    const res = await fetch('timeline-data.json?v=lt7');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -1772,7 +1772,12 @@
       const cv = document.createElement('canvas'); cv.className = 'dna-gl';
       const ov = document.createElement('div'); ov.className = 'dna-ov';
       const sweep = document.createElement('div'); sweep.className = 'dna-sweep';
-      stage.append(cv, ov, sweep); scroller.after(stage);
+      const bp = document.createElement('button'), bn = document.createElement('button');
+      bp.type = bn.type = 'button'; bp.className = 'dna-nav prev'; bn.className = 'dna-nav next'; bp.innerHTML = '&#8592;'; bn.innerHTML = '&#8594;';
+      bp.setAttribute('aria-label', 'Previous memory'); bn.setAttribute('aria-label', 'Next memory');
+      bp.onclick = () => $('btn-prev').click(); bn.onclick = () => $('btn-next').click();
+      stage.append(cv, ov, sweep, bp, bn);
+      stage.addEventListener('pointermove', () => { if (performance.now() > liveUntil - 3000) kick(); }); scroller.after(stage);
       const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
@@ -1797,7 +1802,7 @@
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), col = new THREE.Color();
       const cGrey = new THREE.Color(0x5d6f88), cBlue = new THREE.Color(0x7ab4ff), cRed = new THREE.Color(0xe2332a), cWhite = new THREE.Color(0xf6f1e7);
       let W = 0, Hh = 0, mob = false, selEra = -1, open = eras.map(() => 0), openV = eras.map(() => 0), target = eras.map(() => 0);
-      let camX = 0, camV = 0, camT = 0, drag = 0, dragV = 0, hoverEra = -1, hoverMem = -1, running = false, onScreen = true, last = 0, rot = 0, pulse = 0;
+      let liveUntil = 0, camX = 0, camV = 0, camT = 0, drag = 0, dragV = 0, hoverEra = -1, hoverMem = -1, running = false, onScreen = true, last = 0, rot = 0, pulse = 0;
       let mems = [], memEls = [], eraEls = [], flag = null;
       const eraIdx = ev => Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
       const memOf = e => { const v = new Set(visible()); return events.map((x, i) => i).filter(i => events[i].group === eraName(eras[e]) && v.has(i)); };
@@ -1867,7 +1872,7 @@
       }
       function frame(now){
         const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-        if (!RM) rot += dt * .35;
+        const live = now < liveUntil; if (!RM && live) rot += dt * .35;
         pulse += dt;
         // springs
         const k = 90, d = 2 * Math.sqrt(k) * .92;
@@ -1931,9 +1936,9 @@
         eraEls.forEach((el, i) => { const [a, b] = L.xs[i]; el.style.transform = 'translate3d(' + toScreen(a).toFixed(1) + 'px,0,0)'; el.style.width = (b - a) + 'px'; });
         if (flag){ flag.style.transform = 'translate3d(' + toScreen(L.xs[selEra][0]).toFixed(1) + 'px,0,0)'; flag.style.opacity = open[selEra] > .6 ? 1 : 0; }
         const settled = !moving && Math.abs(camT - camX) < .3 && Math.abs(camV) < .3 && Math.abs(dragV) < .05;
-        if (onScreen && (!RM || !settled)) requestAnimationFrame(frame); else running = false;
+        if (onScreen && (!settled || (!RM && now < liveUntil))) requestAnimationFrame(frame); else running = false;
       }
-      function kick(){ if (!running && onScreen){ running = true; last = 0; requestAnimationFrame(frame); } }
+      function kick(){ liveUntil = performance.now() + 4000; if (!running && onScreen){ running = true; last = 0; requestAnimationFrame(frame); } }
       function sync(){
         const e = eraIdx(events[cur]);
         $('dl-seq').textContent = e + 1; $('dl-era').textContent = short(eras[e]);
@@ -1947,12 +1952,7 @@
         if (e !== selEra || m.length !== mems.length){ selEra = e; mems = m; target = eras.map((_, i) => i === e ? 1 : 0); buildOverlay(); }
         kick();
       }
-      let dragging = false, px = 0, lastX = 0;
-      stage.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) return; dragging = true; px = ev.clientX; lastX = ev.clientX; stage.setPointerCapture(ev.pointerId); stage.classList.add('grab'); kick(); });
-      stage.addEventListener('pointermove', ev => { if (!dragging) return; const dx = ev.clientX - lastX; lastX = ev.clientX; drag -= dx; dragV = -dx; });
-      const end = () => { dragging = false; stage.classList.remove('grab'); };
-      stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-      stage.addEventListener('wheel', ev => { if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey){ ev.preventDefault(); drag += (ev.deltaX || ev.deltaY); kick(); } }, { passive: false });
+      const dragging = false;
       document.addEventListener('keydown', e => {
         if (e.target.closest('input,textarea') || currentView !== 'timeline' || dnaHook !== api) return;
         if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
