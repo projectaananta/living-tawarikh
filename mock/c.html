@@ -38,12 +38,43 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
   .bar{display:none}
 }
 .close{display:none;position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;background:rgba(6,14,25,.8);border:1px solid var(--line)}
+
+.top{gap:18px}
+.srch{position:relative;margin-left:auto;flex:0 1 320px;min-width:0}
+.srch input{width:100%;padding:9px 12px 9px 34px;background:var(--bg1,#0c1a2b);border:1px solid var(--line);color:var(--ink);font:14px var(--sans);outline:none}
+.srch input:focus{border-color:var(--ac)}
+.srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--ink3);fill:none}
+.res{position:absolute;right:0;top:calc(100% + 6px);width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#0c1a2b;border:1px solid rgba(124,192,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:20}
+.res[hidden]{display:none}
+.res button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;width:100%;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(184,222,255,.06)}
+.res button.on,.res button:hover{background:rgba(124,192,255,.12)}
+.res .frameimg{width:44px;height:44px}.res b{display:block;font-size:13.5px;font-weight:500;line-height:1.3}
+.res mark{background:none;color:var(--ac2,#b8deff);text-decoration:underline}
+.res .none{padding:14px;color:var(--ink2);font-size:14px}
+.wrap{grid-template-columns:330px 120px minmax(0,1fr)!important}
+.hx{position:relative;border-right:1px solid var(--line);min-height:0;overflow:hidden}
+.hx canvas{position:absolute;inset:0;width:100%;height:100%}
+.hx .seg{position:absolute;left:0;right:0;font:600 10px var(--mono);letter-spacing:.12em;color:var(--ink3);text-align:left;padding-left:8px;display:flex;align-items:center}
+.hx .seg:hover{color:var(--ink)}.hx .seg.on{color:var(--ac);pointer-events:none}
+.hx .dm{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#b8deff;transform:rotate(45deg) scale(.85);transition:transform .15s,background .15s;opacity:0}
+.hx .dm.in{opacity:1;transition:opacity .3s,transform .15s}
+.hx .dm:hover{transform:rotate(45deg) scale(1.25)}.hx .dm.on{background:#ff6b5e;transform:rotate(45deg) scale(1.3);box-shadow:0 0 14px rgba(255,107,94,.7)}
+.htip{position:fixed;z-index:30;width:220px;background:#0c1a2b;border:1px solid rgba(124,192,255,.4);pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.htip[hidden]{display:none}.htip .frameimg{height:120px}.htip div.t{padding:8px 10px;font-size:13px;line-height:1.3}
+#cv{display:none}
+@media (max-width:860px){
+  .srch{flex:1 1 100%;order:3;margin:0}
+  .wrap{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important}
+  .hx{position:sticky;top:var(--toph,104px);height:calc(100vh - var(--toph,104px));align-self:start}
+  .hx .seg{padding-left:4px;font-size:9px}
+  .wrap .list{grid-column:2;grid-row:1}
+}
 </style></head><body>
-<div class="top"><div class="brand">LIVING TAWARIKH</div><div class="tabs" id="tabs"></div></div>
-<div class="wrap"><nav class="list" id="list"></nav><canvas id="cv"></canvas>
+<div class="top"><div class="brand">LIVING TAWARIKH</div><div class="tabs" id="tabs"></div><div class="srch"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search events, people, years  ( / )" autocomplete="off" aria-label="Search the timeline"><div class="res" id="res" hidden role="listbox"></div></div></div>
+<div class="wrap"><nav class="list" id="list"></nav><div class="hx" id="hx"><canvas id="hcv"></canvas></div><canvas id="cv"></canvas>
   <section class="view" id="view"><button class="close" id="close" aria-label="Close">&#10005;</button><div class="frameimg" id="vimg"></div><div class="txt" id="vtxt"></div></section></div>
-<div class="bar"><b>Archive</b><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Browse</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Sequence</span></div>
-<div class="mockflag">Mockup C &middot; Archive</div>
+<div class="bar"><b>Archive</b><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Browse</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Sequence</span><span><kbd>/</kbd>Search</span></div>
+<div class="htip" id="htip" hidden></div><div class="mockflag">Mockup C &middot; Archive</div>
 <script type="module">
 import { load, esc, img, big, place, helix, fit, bigTag } from './common.js';
 const { eras } = await load();
@@ -52,19 +83,88 @@ let se = 0, mi = 0, ph = 0; const $ = id => document.getElementById(id);
 eras.forEach((e, i) => { const b = document.createElement('button'); b.textContent = String(i + 1).padStart(2, '0') + ' ' + e.short; b.onclick = () => setSeq(i); $('tabs').appendChild(b); });
 function setSeq(i){ se = i; [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
   $('list').innerHTML = eras[i].evs.map((e, k) => '<button data-k="' + k + '"><div class="frameimg" style="--bg-img:url(\'' + esc(img(e)) + '\')">' + (img(e) ? '<img class="contain" loading="lazy" src="' + esc(img(e)) + '" alt="">' : '') + '</div><div><div class="k">' + esc(e.display_date) + '</div><b>' + esc(e.text.headline) + '</b></div></button>').join('');
-  show(0, false); }
+  show(0, false); hxSeq(); }
 $('list').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) show(+b.dataset.k, true); });
 function show(k, openSheet){ mi = Math.max(0, Math.min(eras[se].evs.length - 1, k)); const e = eras[se].evs[mi];
   [...$('list').children].forEach((b, j) => b.classList.toggle('on', j === mi)); $('list').children[mi].scrollIntoView({ block: 'nearest' });
   $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade');
   $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p><div class="meta">' + (e.sources || []).slice(0, 3).map(s => '<span>' + esc(s.title) + '</span>').join('') + '</div></div>';
-  if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
+  hxMem(); if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
 $('close').onclick = () => $('view').classList.remove('open');
-addEventListener('keydown', e => { if (e.key === 'ArrowDown'){ e.preventDefault(); show(mi + 1); } if (e.key === 'ArrowUp'){ e.preventDefault(); show(mi - 1); }
+addEventListener('keydown', e => { if (e.target && e.target.id === 'q') return; if (e.key === 'ArrowDown'){ e.preventDefault(); show(mi + 1); } if (e.key === 'ArrowUp'){ e.preventDefault(); show(mi - 1); }
   if (e.key === 'ArrowRight' && se < 6) setSeq(se + 1); if (e.key === 'ArrowLeft' && se > 0) setSeq(se - 1); });
-const cv = $('cv'); function draw(){ const [ctx, W, H] = fit(cv); ctx.clearRect(0, 0, W, H);
-  const lb = $('list').children[mi]; const lr = lb ? lb.getBoundingClientRect() : null, cr = cv.getBoundingClientRect();
-  helix(ctx, { x0: W / 2, y0: 0, len: H, vertical: true, amp: 18, freq: .05, phase: ph, hot: lr ? lr.top - cr.top + lr.height / 2 : -1, hotR: 30 });
-  ph += .012; requestAnimationFrame(draw); }
-const p = new URLSearchParams(location.search); setSeq(+(p.get('s') || 0)); if (p.get('m')) show(+p.get('m')); draw();
+
+// ---- collapsing / expanding helix ----
+const hx = $('hx'), hcv = $('hcv'), N = eras.length;
+const st = eras.map((_, i) => ({ x: i === 0 ? 1 : 0 }));  // x: 0 collapsed coil, 1 unwound
+let dms = [], animUntil = 0, ph2 = 0;
+const segBtns = eras.map((e, i) => { const b = document.createElement('button'); b.className = 'seg'; b.textContent = String(i + 1).padStart(2, '0');
+  b.title = e.name; b.setAttribute('aria-label', 'Sequence ' + (i + 1) + ': ' + e.name); b.onclick = () => setSeq(i); hx.appendChild(b); return b; });
+const ease = t => 1 - Math.pow(1 - t, 3);
+function geo(W, H){ const small = innerWidth <= 860, CH = small ? 34 : 46;
+  const tot = st.reduce((a, s) => a + s.x, 0) || 1, free = H - CH * N;
+  let y = 0; return st.map((s, i) => { const h = CH + free * (s.x / tot); const g = { y, h, x: s.x }; y += h; return g; }); }
+function hxSeq(){ dms.forEach(d => d.remove()); dms = eras[se].evs.map((e, k) => { const d = document.createElement('button'); d.className = 'dm';
+    d.setAttribute('aria-label', e.text.headline); d.onclick = () => show(k, true);
+    d.onmouseenter = () => tip(d, e); d.onmouseleave = () => $('htip').hidden = true; d.onfocus = () => tip(d, e); d.onblur = () => $('htip').hidden = true;
+    hx.appendChild(d); setTimeout(() => d.classList.add('in'), 250 + k * 14); return d; });
+  segBtns.forEach((b, i) => b.classList.toggle('on', i === se)); kick(1400); }
+function hxMem(){ dms.forEach((d, k) => d.classList.toggle('on', k === mi)); kick(900); }
+function tip(d, e){ const t = $('htip'), r = d.getBoundingClientRect();
+  t.innerHTML = '<div class="frameimg" style="--bg-img:url(\'' + esc(img(e)) + '\')">' + (img(e) ? '<img class="contain" src="' + esc(img(e)) + '" alt="">' : '') + '</div><div class="t"><div class="k">' + esc(e.display_date) + '</div>' + esc(e.text.headline) + '</div>';
+  t.hidden = false; const left = r.right + 14 + 220 > innerWidth ? r.left - 234 : r.right + 14; t.style.left = left + 'px'; t.style.top = Math.min(innerHeight - 190, Math.max(8, r.top - 60)) + 'px'; }
+function kick(ms){ const was = performance.now() < animUntil; animUntil = Math.max(animUntil, performance.now() + ms); if (!was) requestAnimationFrame(frame); }
+let last = performance.now();
+function frame(now){ const dt = Math.min(.05, (now - last) / 1000); last = now;
+  st.forEach((s, i) => { const tgt = i === se ? 1 : 0; s.x += (tgt - s.x) * Math.min(1, dt * 7); if (Math.abs(tgt - s.x) < .002) s.x = tgt; });
+  if (st.some((s, i) => s.x !== (i === se ? 1 : 0))) ph2 += dt * 1.4; drawHx();
+  if (now < animUntil || st.some((s, i) => s.x !== (i === se ? 1 : 0))) requestAnimationFrame(frame); }
+function drawHx(){ const [ctx, W, H] = fit(hcv); ctx.clearRect(0, 0, W, H); const G = geo(W, H), cx = W * .62;
+  G.forEach((g, i) => { const on = i === se, x = ease(g.x);
+    const amp = 6 + x * (W * .26), freq = .42 - x * .36;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, g.y + 3, W, g.h - 6); ctx.clip();
+    helix(ctx, { x0: cx, y0: g.y + 4, len: g.h - 8, vertical: true, amp, freq, phase: ph2 + i, dim: on ? 1 : .9, col: on ? [124,192,255] : [92,134,186] });
+    ctx.restore();
+    if (i) { ctx.fillStyle = 'rgba(184,222,255,.10)'; ctx.fillRect(6, g.y, W - 12, 1); }
+    segBtns[i].style.top = g.y + 'px'; segBtns[i].style.height = (on ? 22 : g.h) + 'px';
+    if (on) { const n = dms.length, top = g.y + 30, span = g.h - 44;
+      dms.forEach((d, k) => { const y = top + (n > 1 ? span * k / (n - 1) : span / 2);
+        const t = (y - g.y - 4) * freq + ph2 + i; d.style.top = y + 'px'; d.style.left = (cx + amp * Math.sin(t)) + 'px';
+        d.style.zIndex = Math.cos(t) > 0 ? 3 : 1; }); } });
+  dms.forEach(d => d.style.visibility = x0vis() ? 'visible' : 'hidden'); }
+function x0vis(){ return st[se].x > .6; }
+addEventListener('resize', () => { setTop(); kick(200); });
+function setTop(){ document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px'); }
+setTop();
+
+// ---- search ----
+const ALL = []; eras.forEach((er, s) => er.evs.forEach((e, k) => { const words = (e.text.headline + ' ' + (e.text.text || '') + ' ' + place(e) + ' ' + er.name + ' ' + (e.display_date || '') + ' ' + ((e.start_date && e.start_date.year) || '')).toLowerCase();
+  ALL.push({ s, k, e, head: e.text.headline.toLowerCase(), htoks: e.text.headline.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean), toks: [...new Set(words.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean))], year: +((e.start_date && e.start_date.year) || 0) }); }));
+function lev(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const m = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++){ let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++){ const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }
+function score(it, qs){ let tot = 0;
+  for (const q of qs){ let best = 0;
+    if (/^\d{3,4}$/.test(q)) { const y = +q; best = it.year === y ? 6 : Math.abs(it.year - y) <= 5 && q.length === 4 ? 2 : it.toks.some(t => t.startsWith(q)) ? 3 : 0; }
+    else for (const t of it.toks){ let v = 0; if (t === q) v = 4; else if (t.startsWith(q)) v = 3; else if (q.length >= 4 && lev(q, t.slice(0, q.length + 1)) <= (q.length > 6 ? 2 : 1)) v = 2; if (v > best) best = v; if (best === 4) break; }
+    if (!best) return 0; if (!/^\d+$/.test(q) && (it.head.includes(q) || (q.length >= 4 && it.htoks.some(t => lev(q, t.slice(0, q.length + 1)) <= (q.length > 6 ? 2 : 1))))) best += 3; tot += best; }
+  return tot + (it.e.tier === 'major' ? 2.5 : 0); }
+let hits = [], hi = 0;
+const hl = (s, qs) => esc(s).replace(new RegExp('(' + qs.filter(q => q.length > 1).map(q => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark>$1</mark>');
+function runQ(){ const raw = $('q').value.trim().toLowerCase(), res = $('res');
+  if (!raw) { res.hidden = true; return; }
+  const qs = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  hits = ALL.map(it => [score(it, qs), it]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1].year - b[1].year).slice(0, 12).map(x => x[1]); hi = 0;
+  res.innerHTML = hits.length ? hits.map((it, j) => '<button role="option" data-j="' + j + '"' + (j ? '' : ' class="on"') + '><div class="frameimg" style="--bg-img:url(\'' + esc(img(it.e)) + '\')">' + (img(it.e) ? '<img class="contain" src="' + esc(img(it.e)) + '" alt="">' : '') + '</div><div><div class="k">' + String(it.s + 1).padStart(2, '0') + ' · ' + esc(it.e.display_date) + '</div><b>' + hl(it.e.text.headline, qs) + '</b></div></button>').join('') : '<div class="none">No match for “' + esc(raw) + '”. Try a name, place or year.</div>';
+  res.hidden = false; }
+function pick(j){ const it = hits[j]; if (!it) return; $('res').hidden = true; $('q').blur(); if (se !== it.s) setSeq(it.s); show(it.k, true); }
+$('q').addEventListener('input', runQ); $('q').addEventListener('focus', runQ);
+$('q').addEventListener('keydown', ev => { const bs = [...$('res').querySelectorAll('button')];
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); ev.stopPropagation(); if (!bs.length) return; hi = (hi + (ev.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs.forEach((b, j) => b.classList.toggle('on', j === hi)); bs[hi].scrollIntoView({ block: 'nearest' }); }
+  else if (ev.key === 'Enter'){ ev.preventDefault(); pick(hi); } else if (ev.key === 'Escape'){ $('res').hidden = true; $('q').blur(); }
+  ev.stopPropagation(); });
+$('res').addEventListener('mousedown', ev => { const b = ev.target.closest('button'); if (b) { ev.preventDefault(); pick(+b.dataset.j); } });
+$('q').addEventListener('blur', () => setTimeout(() => $('res').hidden = true, 120));
+addEventListener('keydown', ev => { if (ev.key === '/' && document.activeElement !== $('q')) { ev.preventDefault(); $('q').focus(); } }, true);
+
+const p = new URLSearchParams(location.search); setSeq(+(p.get('s') || 0)); if (p.get('m')) show(+p.get('m'));
 </script></body></html>
