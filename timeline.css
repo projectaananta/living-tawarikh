@@ -1267,3 +1267,49 @@ h1,#tl-title,.brand .name{font-family:var(--display);font-stretch:125%;font-weig
 .lt-img{position:relative}
 .lt-hover{overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:6;-webkit-box-orient:vertical}
 .lt-type b{font-size:22px}
+
+/* ===== Codex portrait frames: one size, nothing cropped ===== */
+.codex-card .portrait{aspect-ratio:4/5;height:auto!important;position:relative;overflow:hidden}
+.cd-portrait{aspect-ratio:4/5;position:relative;overflow:hidden}
+.pframe{position:absolute;inset:0;overflow:hidden;background:#07111f}
+.pframe::before{content:"";position:absolute;inset:-20px;background:var(--bg) center/cover no-repeat;filter:blur(18px) saturate(.7) brightness(.45);transform:scale(1.1)}
+.pframe img{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:none!important;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.codex-card:hover .pframe img{transform:scale(1.04)}
+.codex-card .portrait .noimg,.cd-portrait .noimg{font:800 44px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.02em;color:var(--accent);
+  background:radial-gradient(90% 90% at 70% 20%,rgba(122,180,255,.22),transparent 60%),linear-gradient(160deg,#0c1d36,#06101f)}
+.codex-card .portrait:not(.imgfail) .noimg,.cd-portrait:not(.imgfail) .noimg{opacity:0}
+
+/* ===== 3D helix stage ===== */
+.dna.gl .dna-scroll{display:none}
+.dna-stage{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.dna-stage.grab{cursor:grabbing}
+.dna-gl{position:absolute;inset:0;display:block}
+.dna-ov{position:absolute;inset:0;pointer-events:none}
+.dna-ov button{pointer-events:auto;position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;color:inherit;will-change:transform}
+.dna-mem{width:26px;height:26px;margin-left:-13px;margin-top:-13px;transition:opacity .2s}
+.dna-mem i{position:absolute;left:7px;top:7px;width:12px;height:12px;background:rgba(182,198,219,.88);transform:rotate(45deg) scale(0);
+  animation:memin .42s cubic-bezier(.2,1.6,.4,1) var(--d,0ms) forwards;transition:background .15s,box-shadow .15s}
+.dna-mem.major i{box-shadow:0 0 0 1.5px var(--accent)}
+.dna-mem::after{content:"";position:absolute;left:12.5px;top:22px;width:1px;height:var(--stem,40px);background:linear-gradient(rgba(182,198,219,.55),rgba(182,198,219,0));
+  transform-origin:top;transform:scaleY(0);animation:stemin .5s ease-out calc(var(--d,0ms) + 120ms) forwards}
+.dna-mem:hover i,.dna-mem:focus-visible i{background:var(--ink);box-shadow:0 0 0 4px rgba(246,241,231,.15),0 0 18px rgba(122,180,255,.7)}
+.dna-mem.on i{background:var(--accent-2);width:16px;height:16px;left:5px;top:5px;box-shadow:0 0 0 5px rgba(226,51,42,.18),0 0 22px rgba(226,51,42,.7)}
+.dna-mem.on::after{width:2px;background:linear-gradient(var(--accent-2),rgba(226,51,42,0))}
+.dna-mem:focus-visible{outline:none}
+@keyframes memin{to{transform:rotate(45deg) scale(1)}}
+@keyframes stemin{to{transform:scaleY(1)}}
+.dna-era{height:100%;bottom:0;top:auto!important}
+.dna-era span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:600 10px/1 "Space Mono",monospace;letter-spacing:.12em;color:var(--ink-3);transition:color .2s}
+.dna-era:hover span,.dna-era.on span{color:var(--accent)}
+.dna-era.on{pointer-events:none!important}
+.dna-flag{position:absolute;left:0;top:12px;padding-left:10px;border-left:1px solid rgba(246,241,231,.2);height:calc(100% - 40px);transition:opacity .3s;pointer-events:none}
+.dna-flag span{display:block;font:300 28px/1 Inter,sans-serif;color:rgba(246,241,231,.6)}
+.dna-flag small{display:block;margin-top:4px;font:600 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,241,231,.5)}
+.dna-sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 0 40%,rgba(122,180,255,.10) 48%,rgba(246,241,231,.18) 50%,rgba(122,180,255,.10) 52%,transparent 60% 100%);
+  background-size:250% 100%;background-position:120% 0;opacity:0}
+.dna-sweep.run{animation:sweep .7s cubic-bezier(.3,.6,.2,1)}
+@keyframes sweep{0%{opacity:1;background-position:120% 0}100%{opacity:0;background-position:-30% 0}}
+@media (max-width:720px){.dna-flag span{font-size:18px}.dna-flag small{font-size:9px}}
+@media (prefers-reduced-motion:reduce){.dna-mem i{animation:none;transform:rotate(45deg)}.dna-mem::after{animation:none;transform:none}.dna-sweep.run{animation:none}}
+.codex-card .portrait:not(.imgfail){background:linear-gradient(110deg,#0a1628 30%,#10213b 50%,#0a1628 70%) 0 0/200% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
