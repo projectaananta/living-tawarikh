@@ -1184,3 +1184,5 @@ h1,#tl-title,.brand .name{font-family:var(--display);font-stretch:125%;font-weig
 .fc-foot b{color:var(--ink)}
 .fc-foot a{color:var(--accent);text-decoration:none;white-space:nowrap}
 @media (max-width:640px){.fc-list{grid-auto-flow:column;grid-auto-columns:86%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}.fc-list::-webkit-scrollbar{display:none}.fc-card{scroll-snap-align:start}}
+
+@media (max-width:640px){.tab{white-space:nowrap}.brand .sub{display:none}.chrome-right a{font-size:11px;padding:6px 8px;white-space:nowrap}}
