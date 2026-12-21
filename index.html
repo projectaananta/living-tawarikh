@@ -1,5 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mockup C: Archive</title><link rel="stylesheet" href="mock/common.css?v=m3">
+<!doctype html><html lang="en"><head>
+<base href="/living-tawarikh/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Tawarikh · Sikh History Timeline</title>
+<meta name="description" content="An interactive Sikh history timeline: 253 memories, 71 figures, sources and articles from Baaz, SikhRI, Ramblings of a Sikh, Liv Forum and the Sikh Disinformation Lab, updated daily.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Living Tawarikh">
+<meta property="og:title" content="Living Tawarikh · Sikh History Timeline">
+<meta property="og:description" content="An interactive Sikh history timeline: 253 memories, 71 figures, sources and articles from Baaz, SikhRI, Ramblings of a Sikh, Liv Forum and the Sikh Disinformation Lab, updated daily.">
+<meta property="og:image" content="https://projectaananta.github.io/living-tawarikh/cover_a.webp">
+<meta property="og:url" content="https://projectaananta.github.io/living-tawarikh/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Living Tawarikh · Sikh History Timeline">
+<meta name="twitter:description" content="An interactive Sikh history timeline: 253 memories, 71 figures, sources and articles from Baaz, SikhRI, Ramblings of a Sikh, Liv Forum and the Sikh Disinformation Lab, updated daily.">
+<meta name="twitter:image" content="https://projectaananta.github.io/living-tawarikh/cover_a.webp"><link rel="stylesheet" href="mock/common.css?v=m3">
 <style>
 body{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr)}
 .top,.tabs,.wrap,.view{min-width:0}
@@ -196,7 +208,7 @@ function setSeq(i){ se = i; if (!eras[i].evs.length) { [...$('tabs').children].f
 $('list').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) show(+b.dataset.k, true); });
 function show(k, openSheet){ mi = Math.max(0, Math.min(eras[se].evs.length - 1, k)); const e = eras[se].evs[mi];
   [...$('list').children].forEach((b, j) => b.classList.toggle('on', j === mi)); $('list').children[mi].scrollIntoView({ block: 'nearest' });
-  $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade') + cap(e);
+  $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade') + cap(e); try { history.replaceState(null, '', new URL('m/' + encodeURIComponent(e.unique_id) + '.html', document.baseURI)); document.title = e.text.headline + ' · Living Tawarikh'; } catch (_) {}
   $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + related(e) + ((e.sources || []).some(s => !off.has(s.outlet)) ? '<h3 class="rh">SOURCES</h3>' : '') + '<div class="meta srcs">' + (e.sources || []).filter(s => !off.has(s.outlet)).map(srcLink).join('') + '</div></div>';
   hxMem(); if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
 $('close').onclick = () => $('view').classList.remove('open');
@@ -374,5 +386,5 @@ $('q').addEventListener('blur', () => setTimeout(() => $('res').hidden = true, 1
 addEventListener('keydown', ev => { if (ev.key === '/' && document.activeElement !== $('q')) { ev.preventDefault(); $('q').focus(); } }, true);
 
 applySrc(false);
-const p = new URLSearchParams(location.search); setSeq(+(p.get('s') || 0)); if (p.get('m')) show(+p.get('m'));
+const p = new URLSearchParams(location.search); setSeq(+(p.get('s') || 0)); if (p.get('m')) show(+p.get('m')); const eid = p.get('e'); if (eid) eras.forEach((er, si) => { const mi = er.evs.findIndex(x => x.unique_id === eid); if (mi >= 0) { setSeq(si); show(mi); } });
 </script></body></html>
