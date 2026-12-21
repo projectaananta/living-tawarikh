@@ -98,8 +98,43 @@ kbd{border:1px solid rgba(184,222,255,.35);border-radius:3px;padding:2px 5px;fon
 .grid button:hover .frameimg{transform:translateY(-3px)}.grid b{display:block;font-size:13px;line-height:1.3}
 .ini{display:grid;place-items:center;font:800 28px var(--disp);color:var(--ac);background:linear-gradient(160deg,#12243a,#0a1626)}
 @media (max-width:860px){.pf{grid-template-columns:110px 1fr}.pf h2{font-size:21px}.cxbtn{order:2}}
+
+@media (max-width:860px){
+  .top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px!important;padding:10px 14px!important}
+  .brand{font-size:13px}
+  .cxbtn{grid-column:2;grid-row:1;padding:7px 10px}
+  .srch{grid-column:1/-1!important;grid-row:2;flex:none!important;margin:0!important}
+  .srch input{padding:8px 10px 8px 32px;font-size:15px}
+  .tabs{grid-column:1/-1!important;grid-row:3;width:auto!important}
+  .tabs button{padding:7px 10px;font-size:10px}
+  .wrap{grid-template-columns:76px minmax(0,1fr)!important}
+  .hx{border-right:1px solid var(--line)}
+  .list button{grid-template-columns:52px 1fr;padding:10px 12px}
+  .list .frameimg{width:52px;height:52px}
+}
+
+:root{--c-gurus:#e8c979;--c-panth:#7cc0ff;--c-contemporary:#6fd6b8;--c-opponents:#ff6b5e}
+.ppl button{border-left:3px solid var(--cc,#7cc0ff)!important}
+.ppl .cat,.grid .cat,.pf .cat{display:inline-flex;align-items:center;gap:6px;font:600 10px var(--mono);letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+.cat i{width:8px;height:8px;background:var(--cc);transform:rotate(45deg);display:inline-block}
+.grid .frameimg{box-shadow:inset 0 3px 0 var(--cc)}
+.grid .frameimg,.pf .frameimg{outline:1px solid color-mix(in srgb,var(--cc) 55%,transparent);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 0}
+.legend button{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);font:600 10px var(--mono);letter-spacing:.12em;color:var(--ink2);text-transform:uppercase}
+.legend button.on{border-color:var(--cc);color:var(--ink);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.srcbtn{padding:8px 12px;border:1px solid var(--line);font:600 11px var(--mono);letter-spacing:.14em;color:var(--ink2);white-space:nowrap;position:relative}
+.srcbtn:hover{color:var(--ink);border-color:var(--ac)}.srcbtn b{color:var(--ac)}
+.srcp{position:absolute;right:0;top:calc(100% + 6px);width:260px;background:#0c1a2b;border:1px solid rgba(124,192,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:25;padding:8px 0;text-align:left;letter-spacing:normal}
+.srcp[hidden]{display:none}
+.srcp label{display:flex;align-items:center;gap:10px;padding:8px 14px;font:14px var(--sans);color:var(--ink);cursor:pointer}
+.srcp label:hover{background:rgba(124,192,255,.08)}.srcp input{accent-color:#7cc0ff;width:16px;height:16px}
+.srcp small{margin-left:auto;font:11px var(--mono);color:var(--ink3)}
+.srcp .acts{display:flex;gap:8px;padding:8px 14px 4px;border-top:1px solid var(--line);margin-top:4px}
+.srcp .acts button{font:600 10px var(--mono);letter-spacing:.12em;color:var(--ac)}
+.list .emp{padding:20px 16px;color:var(--ink2);font-size:14px}
+@media (max-width:860px){.top{grid-template-columns:minmax(0,1fr) auto auto!important}.brand{grid-column:1;grid-row:1}.srcwrap{grid-column:2;grid-row:1}.cxbtn{grid-column:3!important;grid-row:1}.srcp{right:-60px}.srcbtn{padding:7px 10px;font-size:10px}.cxbtn{font-size:10px}}
 </style></head><body>
-<div class="top"><div class="brand">LIVING TAWARIKH</div><div class="tabs" id="tabs"></div><button class="cxbtn" id="cxbtn">CODEX</button><div class="srch"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search events, people, years  ( / )" autocomplete="off" aria-label="Search the timeline"><div class="res" id="res" hidden role="listbox"></div></div></div>
+<div class="top"><div class="brand">LIVING TAWARIKH</div><div class="tabs" id="tabs"></div><div class="srcwrap" style="position:relative"><button class="srcbtn" id="srcbtn" aria-expanded="false">SOURCES <b id="srcn"></b></button><div class="srcp" id="srcp" hidden></div></div><button class="cxbtn" id="cxbtn">CODEX</button><div class="srch"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search events, people, years  ( / )" autocomplete="off" aria-label="Search the timeline"><div class="res" id="res" hidden role="listbox"></div></div></div>
 <div class="wrap"><nav class="list" id="list"></nav><div class="hx" id="hx"><canvas id="hcv"></canvas></div><canvas id="cv"></canvas>
   <section class="view" id="view"><button class="close" id="close" aria-label="Close">&#10005;</button><div class="frameimg" id="vimg"></div><div class="txt" id="vtxt"></div></section></div>
 <div class="bar"><b>Archive</b><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>Browse</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Sequence</span><span><kbd>/</kbd>Search</span></div>
@@ -111,40 +146,64 @@ const PP = D.persons; PP.forEach(p => { if (p.photo) p.photo = '../' + p.photo; 
 eras.forEach(e => e.evs.forEach(x => { if (x.media && x.media.tip) x.media.tip = '../' + x.media.tip; }));
 let se = 0, mi = 0, ph = 0; const $ = id => document.getElementById(id);
 eras.forEach((e, i) => { const b = document.createElement('button'); b.textContent = String(i + 1).padStart(2, '0') + ' ' + e.short; b.onclick = () => setSeq(i); $('tabs').appendChild(b); });
-function setSeq(i){ se = i; [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
+function setSeq(i){ se = i; if (!eras[i].evs.length) { [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i)); $('list').innerHTML = '<div class="emp">Every source for this sequence is switched off. Turn one back on under Sources.</div>'; dms.forEach(d => d.remove()); dms = []; return; } [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
   $('list').innerHTML = eras[i].evs.map((e, k) => '<button data-k="' + k + '"><div class="frameimg" style="--bg-img:url(\'' + esc(img(e)) + '\')">' + (img(e) ? '<img class="contain" loading="lazy" src="' + esc(img(e)) + '" alt="">' : '') + '</div><div><div class="k">' + esc(e.display_date) + '</div><b>' + esc(e.text.headline) + '</b></div></button>').join('');
   show(0, false); hxSeq(); }
 $('list').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) show(+b.dataset.k, true); });
 function show(k, openSheet){ mi = Math.max(0, Math.min(eras[se].evs.length - 1, k)); const e = eras[se].evs[mi];
   [...$('list').children].forEach((b, j) => b.classList.toggle('on', j === mi)); $('list').children[mi].scrollIntoView({ block: 'nearest' });
   $('vimg').style.setProperty('--bg-img', 'url("' + img(e) + '")'); $('vimg').innerHTML = bigTag(e, 'contain fade');
-  $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + '<div class="meta">' + (e.sources || []).slice(0, 3).map(s => '<span>' + esc(s.title) + '</span>').join('') + '</div></div>';
+  $('vtxt').innerHTML = '<div class="fade"><div class="k" style="color:var(--ac)">Sequence ' + (se + 1) + ' · Memory ' + (mi + 1) + ' of ' + eras[se].evs.length + '</div><h1>' + esc(e.text.headline) + '</h1><div class="k">' + esc(place(e)) + '</div><p>' + esc(e.text.text) + '</p>' + ppl(e) + '<div class="meta">' + (e.sources || []).filter(s => !off.has(s.outlet)).slice(0, 4).map(s => '<span>' + esc(s.title) + '</span>').join('') + '</div></div>';
   hxMem(); if (openSheet && innerWidth <= 860) $('view').classList.add('open'); }
 $('close').onclick = () => $('view').classList.remove('open');
 addEventListener('keydown', e => { if ((e.target && e.target.id === 'q') || !$('cx').hidden) return; if (e.key === 'ArrowDown'){ e.preventDefault(); show(mi + 1); } if (e.key === 'ArrowUp'){ e.preventDefault(); show(mi - 1); }
   if (e.key === 'ArrowRight' && se < 6) setSeq(se + 1); if (e.key === 'ArrowLeft' && se > 0) setSeq(se - 1); });
 
 
+
+// ---- categories + source filter ----
+const CAT = { gurus: 'Guru', panth: 'Sikh', contemporary: 'Contemporary', opponents: 'Opponent' };
+const cc = p => 'var(--c-' + (p.category || 'panth') + ')';
+const catTag = p => '<span class="cat" style="--cc:' + cc(p) + '"><i></i>' + (CAT[p.category] || 'Sikh') + '</span>';
+const OUT = { baaz: 'Baaz', sikhri: 'SikhRI', ramblings: 'Ramblings of a Sikh', liv: 'Liv Forum', sdl: 'Sikh Disinformation Lab', press: 'News and press', scholarship: 'Scholarship and books', reference: 'Reference (Wikipedia)' };
+const outCount = {}; eras.forEach(er => er.evs.forEach(e => new Set((e.sources || []).map(s => s.outlet)).forEach(o => outCount[o] = (outCount[o] || 0) + 1)));
+let off = new Set(JSON.parse(localStorage.getItem('lt-off') || '[]'));
+eras.forEach(er => er.all = er.evs.slice());
+const visible = e => !(e.sources || []).length || (e.sources || []).some(s => !off.has(s.outlet));
+function applySrc(keep){ eras.forEach(er => er.evs = er.all.filter(visible)); localStorage.setItem('lt-off', JSON.stringify([...off]));
+  $('srcn').textContent = off.size ? (Object.keys(OUT).length - off.size) + '/' + Object.keys(OUT).length : '';
+  const cur = keep && eras[se].evs[mi]; setSeq(se); if (cur) { const k = eras[se].evs.indexOf(cur); if (k >= 0) show(k); } }
+function srcPanel(){ $('srcp').innerHTML = Object.entries(OUT).filter(([o]) => outCount[o]).map(([o, n]) => '<label><input type="checkbox" data-o="' + o + '"' + (off.has(o) ? '' : ' checked') + '>' + esc(n) + '<small>' + outCount[o] + '</small></label>').join('')
+  + '<div class="acts"><button data-sa="1">ALL ON</button><button data-sa="0">ALL OFF</button></div>'; }
+$('srcbtn').onclick = ev => { ev.stopPropagation(); const h = $('srcp').hidden; srcPanel(); $('srcp').hidden = !h; $('srcbtn').setAttribute('aria-expanded', h); };
+$('srcp').addEventListener('click', ev => ev.stopPropagation());
+$('srcp').addEventListener('change', ev => { const o = ev.target.dataset.o; if (!o) return; ev.target.checked ? off.delete(o) : off.add(o); applySrc(true); });
+$('srcp').addEventListener('click', ev => { const b = ev.target.closest('[data-sa]'); if (!b) return; off = b.dataset.sa === '1' ? new Set() : new Set(Object.keys(OUT)); srcPanel(); applySrc(true); });
+document.addEventListener('click', () => { $('srcp').hidden = true; });
+
 // ---- people + codex ----
 const short = n => n.replace(/\s*\(.*\)/, '');
 const ini = n => short(n).split(/\s+/).filter(w => !/^(guru|sahib|bhai|baba|sant|maharaja|maharani|shaheed|private|general|sirdar)$/i.test(w)).slice(0, 2).map(w => w[0]).join('');
 const av = p => p.photo ? '<img class="av" src="' + esc(p.photo) + '" alt="" style="object-fit:cover;object-position:50% 20%">' : '<span class="av">' + esc(ini(p.name)) + '</span>';
 function ppl(e){ const ps = (e.people || []).map(n => PBY[n]).filter(Boolean); if (!ps.length) return '';
-  return '<div class="ppl">' + ps.map(p => '<button data-p="' + esc(p.name) + '">' + av(p) + esc(short(p.name)) + '</button>').join('') + '</div>'; }
+  return '<div class="ppl">' + ps.map(p => '<button data-p="' + esc(p.name) + '" style="--cc:' + cc(p) + '" title="' + (CAT[p.category] || '') + '">' + av(p) + esc(short(p.name)) + '</button>').join('') + '</div>'; }
 const EV = {}; eras.forEach((er, s) => er.evs.forEach((e, k) => EV[e.unique_id] = { s, k, e }));
 const evsOf = p => { const ids = new Set(p.related_events); return Object.values(EV).filter(x => ids.has(x.e.unique_id) || (x.e.people || []).includes(p.name)).sort((a, b) => a.s - b.s || a.k - b.k); };
-const portrait = p => p.photo ? '<div class="frameimg" style="--bg-img:url(\'' + esc(p.photo) + '\')"><img class="contain" src="' + esc(p.photo) + '" alt=""></div>' : '<div class="frameimg ini">' + esc(ini(p.name)) + '</div>';
+const portrait = p => p.photo ? '<div class="frameimg" style="--cc:' + cc(p) + ';--bg-img:url(\'' + esc(p.photo) + '\')"><img class="contain" src="' + esc(p.photo) + '" alt=""></div>' : '<div class="frameimg ini" style="--cc:' + cc(p) + '">' + esc(ini(p.name)) + '</div>';
 function openCx(html){ $('cxp').innerHTML = html; $('cx').hidden = false; $('cxp').scrollTop = 0; }
 function closeCx(){ $('cx').hidden = true; }
 function person(name){ const p = PBY[name]; if (!p) return; const rel = evsOf(p);
   openCx('<div class="cxh"><b>CODEX</b><button data-all aria-label="All figures">&#9638;</button><button data-x aria-label="Close">&#10005;</button></div>'
-   + '<div class="pf">' + portrait(p) + '<div><div class="k">' + esc(p.years || '') + '</div><h2>' + esc(p.name) + '</h2><div class="pro">' + esc(p.profession || '') + '</div></div></div>'
+   + '<div class="pf">' + portrait(p) + '<div>' + catTag(p) + '<div class="k" style="margin-top:8px">' + esc(p.years || '') + '</div><h2>' + esc(p.name) + '</h2><div class="pro">' + esc(p.profession || '') + '</div></div></div>'
    + '<div class="bio">' + String(p.bio || '').split(/\n\n+/).map(t => '<p>' + esc(t) + '</p>').join('') + '</div>'
-   + (rel.length ? '<div class="rel"><h3>MEMORIES · ' + rel.length + '</h3>' + rel.map(x => '<button data-go="' + x.s + ',' + x.k + '"><div class="frameimg" style="--bg-img:url(\'' + esc(img(x.e)) + '\')">' + (img(x.e) ? '<img class="contain" src="' + esc(img(x.e)) + '" alt="">' : '') + '</div><div><div class="k">' + String(x.s + 1).padStart(2, '0') + ' · ' + esc(x.e.display_date) + '</div><b>' + esc(x.e.text.headline) + '</b></div></button>').join('') + '</div>' : '')); }
-function codexAll(){ openCx('<div class="cxh"><b>CODEX · ' + PP.length + ' FIGURES</b><button data-x aria-label="Close">&#10005;</button></div><div class="grid">'
-   + PP.map(p => '<button data-p="' + esc(p.name) + '">' + portrait(p) + '<b>' + esc(short(p.name)) + '</b><div class="k">' + esc(p.years || '') + '</div></button>').join('') + '</div>'); }
-document.addEventListener('click', ev => { const t = ev.target.closest('[data-p],[data-go],[data-x],[data-all]'); if (!t) { if (ev.target === $('cx')) closeCx(); return; }
-  if (t.dataset.p) person(t.dataset.p); else if (t.dataset.go) { const [s, k] = t.dataset.go.split(',').map(Number); closeCx(); if (se !== s) setSeq(s); show(k, true); }
+   + (rel.length ? '<div class="rel"><h3>MEMORIES · ' + rel.length + '</h3>' + rel.map(x => '<button data-go="' + esc(x.e.unique_id) + '"><div class="frameimg" style="--bg-img:url(\'' + esc(img(x.e)) + '\')">' + (img(x.e) ? '<img class="contain" src="' + esc(img(x.e)) + '" alt="">' : '') + '</div><div><div class="k">' + String(x.s + 1).padStart(2, '0') + ' · ' + esc(x.e.display_date) + '</div><b>' + esc(x.e.text.headline) + '</b></div></button>').join('') + '</div>' : '')); }
+let cxCat = '';
+function codexAll(){ const list = PP.filter(p => !cxCat || p.category === cxCat);
+  openCx('<div class="cxh"><b>CODEX · ' + list.length + ' FIGURES</b><button data-x aria-label="Close">&#10005;</button></div><div class="legend">'
+   + Object.entries(CAT).map(([k, v]) => '<button data-cat="' + k + '" style="--cc:var(--c-' + k + ')"' + (cxCat === k ? ' class="on"' : '') + '><span class="cat" style="--cc:var(--c-' + k + ')"><i></i></span>' + v + ' · ' + PP.filter(p => p.category === k).length + '</button>').join('') + '</div><div class="grid">'
+   + list.map(p => '<button data-p="' + esc(p.name) + '">' + portrait(p) + '<b>' + esc(short(p.name)) + '</b>' + catTag(p) + '</button>').join('') + '</div>'); }
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-p],[data-go],[data-x],[data-all],[data-cat]'); if (!t) { if (ev.target === $('cx')) closeCx(); return; }
+  if (t.dataset.cat) { cxCat = cxCat === t.dataset.cat ? '' : t.dataset.cat; codexAll(); } else if (t.dataset.p) person(t.dataset.p); else if (t.dataset.go) { const x = EV[t.dataset.go]; closeCx(); if (!visible(x.e)) { (x.e.sources || []).forEach(s => off.delete(s.outlet)); applySrc(false); } if (se !== x.s) setSeq(x.s); show(eras[x.s].evs.indexOf(x.e), true); }
   else if ('x' in t.dataset) closeCx(); else if ('all' in t.dataset) codexAll(); });
 $('cxbtn').onclick = codexAll;
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('cx').hidden) closeCx(); });
@@ -232,10 +291,10 @@ const hl = (s, qs) => esc(s).replace(new RegExp('(' + qs.filter(q => q.length > 
 function runQ(){ const raw = $('q').value.trim().toLowerCase(), res = $('res');
   if (!raw) { res.hidden = true; return; }
   const qs = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
-  hits = ALL.map(it => [score(it, qs), it]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1].year - b[1].year).slice(0, 12).map(x => x[1]); hi = 0;
+  hits = ALL.map(it => [score(it, qs), it]).filter(x => x[0] > 0 && (x[1].person || visible(x[1].e))).sort((a, b) => b[0] - a[0] || a[1].year - b[1].year).slice(0, 12).map(x => x[1]); hi = 0;
   res.innerHTML = hits.length ? hits.map((it, j) => it.person ? '<button role="option" data-j="' + j + '"' + (j ? '' : ' class="on"') + '>' + portrait(it.person) + '<div><div class="k">Codex · ' + esc(it.person.years || '') + '</div><b>' + hl(it.person.name, qs) + '</b></div></button>' : '<button role="option" data-j="' + j + '"' + (j ? '' : ' class="on"') + '><div class="frameimg" style="--bg-img:url(\'' + esc(img(it.e)) + '\')">' + (img(it.e) ? '<img class="contain" src="' + esc(img(it.e)) + '" alt="">' : '') + '</div><div><div class="k">' + String(it.s + 1).padStart(2, '0') + ' · ' + esc(it.e.display_date) + '</div><b>' + hl(it.e.text.headline, qs) + '</b></div></button>').join('') : '<div class="none">No match for “' + esc(raw) + '”. Try a name, place or year.</div>';
   res.hidden = false; }
-function pick(j){ const it = hits[j]; if (!it) return; $('res').hidden = true; $('q').blur(); if (it.person) { person(it.person.name); return; } if (se !== it.s) setSeq(it.s); show(it.k, true); }
+function pick(j){ const it = hits[j]; if (!it) return; $('res').hidden = true; $('q').blur(); if (it.person) { person(it.person.name); return; } if (se !== it.s) setSeq(it.s); show(eras[it.s].evs.indexOf(it.e), true); }
 $('q').addEventListener('input', runQ); $('q').addEventListener('focus', runQ);
 $('q').addEventListener('keydown', ev => { const bs = [...$('res').querySelectorAll('button')];
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); ev.stopPropagation(); if (!bs.length) return; hi = (hi + (ev.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs.forEach((b, j) => b.classList.toggle('on', j === hi)); bs[hi].scrollIntoView({ block: 'nearest' }); }
@@ -245,5 +304,6 @@ $('res').addEventListener('mousedown', ev => { const b = ev.target.closest('butt
 $('q').addEventListener('blur', () => setTimeout(() => $('res').hidden = true, 120));
 addEventListener('keydown', ev => { if (ev.key === '/' && document.activeElement !== $('q')) { ev.preventDefault(); $('q').focus(); } }, true);
 
+applySrc(false);
 const p = new URLSearchParams(location.search); setSeq(+(p.get('s') || 0)); if (p.get('m')) show(+p.get('m'));
 </script></body></html>
