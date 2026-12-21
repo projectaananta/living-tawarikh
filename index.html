@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt10" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt10">
+<link rel="preload" href="timeline-data.json?v=lt12" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt12">
 </head>
 <body>
 <div class="frame">
@@ -89,6 +89,7 @@
       <div class="band-scroll" id="band-scroll"><div class="band-track" id="band-track"></div></div>
     </div>
 
+    <nav class="seqs" id="seqs" aria-label="Sequences"></nav>
     <div class="dna" id="dna">
       <div class="dna-label" id="dna-label" aria-live="polite">
         <div class="dl-seq">Sequence <b id="dl-seq">1</b><span id="dl-era"></span></div>
@@ -98,6 +99,12 @@
       <div class="dna-scroll" id="dna-scroll"><canvas id="dna-canvas" aria-label="Timeline helix. Each segment is an era, each diamond an event." role="img"></canvas></div>
       <div class="dna-tip" id="dna-tip" hidden></div>
       <div class="dna-bar"><span class="dna-logo"><span class="dna-dia" aria-hidden="true">&#9670;</span>DNA</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Browse</span><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Sequence</span><span><kbd>/</kbd> Search</span></div>
+    </div>
+
+    <div class="chrono" id="chrono" aria-label="Every memory from 1469 to today">
+      <div class="chrono-head"><span>Chronology</span><b id="chrono-year"></b><small id="chrono-count"></small></div>
+      <div class="chrono-scroll"><div class="chrono-track" id="chrono-track"></div></div>
+      <div class="chrono-tip" id="chrono-tip" hidden></div>
     </div>
 
     <div class="stage">
@@ -271,11 +278,11 @@
 (async function(){
   "use strict";
   const $ = id => document.getElementById(id);
-  var dnaHook = null;
+  var dnaHook = null; const hooks = [];
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt10');
+    const res = await fetch('timeline-data.json?v=lt12');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -310,6 +317,7 @@
     if (size === 'thumb' && im.thumb) chain.push(im.thumb);
     if (im.url) chain.push(im.url);
     if (im.fallback) chain.push(im.fallback);
+    if (im.tip) chain.push(im.tip);
     let i = 0;
     img.addEventListener('error', () => {
       if (++i < chain.length) { img.src = chain[i]; return; }
@@ -520,7 +528,7 @@
     events.forEach((e,i) => { if (tickEls[i]) tickEls[i].classList.toggle('dim', !vis.has(i)); });
     buildIndex();
     if (!vis.has(cur) && vis.size) go(visible()[0]);
-    else { render(false); if (dnaHook) dnaHook.sync(); }
+    else { render(false); if (dnaHook) dnaHook.sync(); hooks.forEach(f => f(true)); }
   }
 
   // ---- density: major events only, or the whole record ----
@@ -742,7 +750,8 @@
     const wrap = $('s-imgwrap'), cap = $('s-figcap');
     wrap.innerHTML = ''; cap.hidden = true; cap.innerHTML = '';
     if (ev.media && ev.media.url){
-      const img = makeImg(ev.media, 'thumb', ev.media.caption || ev.text.headline,
+      wrap.style.setProperty('--bg', ev.media.tip ? 'url("' + ev.media.tip + '")' : 'none');
+      const img = makeImg(ev.media, 'full', ev.media.caption || ev.text.headline,
                           () => { wrap.innerHTML = placeholder(); cap.hidden = true; });
       wrap.appendChild(img);
       if (ev.media.caption || ev.media.credit){
@@ -782,6 +791,7 @@
     citeOpen = false;              // a per-entry reveal does not follow you
     render(withTransition !== false);
     if (dnaHook) dnaHook.sync();
+    hooks.forEach(f => f());
   }
   $('btn-prev').addEventListener('click', () => { const v = visible(), vi = v.indexOf(cur); if (vi > 0) go(v[vi-1]); });
   $('btn-next').addEventListener('click', () => { const v = visible(), vi = v.indexOf(cur); if (vi < v.length-1) go(v[vi+1]); });
@@ -1969,6 +1979,67 @@
     }).catch(() => {});
   }
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(startHelix3D);
+
+
+  // ================= SEQUENCE CARDS + CHRONO SCRUBBER =================
+  (function(){
+    const seqBox = $('seqs'), track = $('chrono-track'), ctip = $('chrono-tip');
+    if (!seqBox || !track) return;
+    const shortN = er => eraName(er).replace(/\s*\(.*\)/, '');
+    const inEra = (er) => events.map((e, i) => i).filter(i => events[i].group === eraName(er));
+    const seqEls = eras.map((er, i) => {
+      const ids = inEra(er);
+      const cov = ids.map(k => events[k]).find(e => e.tier === 'major' && e.media && e.media.tip) || ids.map(k => events[k]).find(e => e.media && e.media.tip);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'seq';
+      b.setAttribute('aria-label', 'Sequence ' + (i + 1) + ': ' + shortN(er) + ', ' + er.start_date.year + ' to ' + er.end_date.year);
+      b.innerHTML = (cov ? '<img src="' + esc(cov.media.tip) + '" alt="" loading="lazy" decoding="async">' : '')
+        + '<span class="seq-n">Sequence ' + String(i + 1).padStart(2, '0') + '</span>'
+        + '<span class="seq-name">' + esc(shortN(er)) + '</span>'
+        + '<span class="seq-y">' + er.start_date.year + ' &ndash; ' + er.end_date.year + '<em>' + ids.length + ' memories</em></span>';
+      b.addEventListener('click', () => { const v = new Set(visible()); const m = ids.filter(k => v.has(k)); if (m.length) go(m[0]); });
+      seqBox.appendChild(b); return b;
+    });
+    const ticks = []; const bands = [];
+    eras.forEach((er, i) => {
+      const ids = inEra(er), band = document.createElement('div'); band.className = 'cband'; band.style.flexGrow = Math.max(ids.length, 6);
+      band.innerHTML = '<span class="cband-l">' + er.start_date.year + '</span>';
+      ids.forEach((k, j) => {
+        const e = events[k], t = document.createElement('button'); t.type = 'button';
+        t.className = 'ctick' + (e.tier === 'major' ? ' major' : ''); t.style.left = ((j + .5) / ids.length * 100) + '%';
+        t.setAttribute('aria-label', e.display_date + ': ' + e.text.headline);
+        t.addEventListener('click', () => go(k));
+        t.addEventListener('pointerenter', () => showC(k, t)); t.addEventListener('focus', () => showC(k, t));
+        t.addEventListener('pointerleave', () => { ctip.hidden = true; }); t.addEventListener('blur', () => { ctip.hidden = true; });
+        band.appendChild(t); ticks[k] = t;
+      });
+      const ph = document.createElement('span'); ph.className = 'cplay'; band.appendChild(ph);
+      track.appendChild(band); bands.push(band);
+    });
+    function showC(k, t){
+      const e = events[k], m = e.media || {}, im = m.tip || m.thumb;
+      ctip.innerHTML = (im ? '<img src="' + esc(im) + '" alt="">' : '') + '<div><span class="dt-k">' + esc(e.display_date) + '</span><b>' + esc(e.text.headline) + '</b></div>';
+      ctip.hidden = false;
+      const box = $('chrono').getBoundingClientRect(), r = t.getBoundingClientRect(), w = ctip.offsetWidth;
+      ctip.style.left = Math.min(Math.max(6, r.left - box.left - w / 2), box.width - w - 6) + 'px';
+    }
+    function sync(filtered){
+      const ev = events[cur], ei = Math.max(0, eras.findIndex(er => eraName(er) === ev.group));
+      seqEls.forEach((b, i) => { b.classList.toggle('on', i === ei); b.setAttribute('aria-current', i === ei ? 'true' : 'false'); });
+      const v = new Set(visible());
+      ticks.forEach((t, k) => { if (!t) return; t.classList.toggle('on', k === cur); t.classList.toggle('dim', !v.has(k)); });
+      bands.forEach((b, i) => {
+        b.classList.toggle('on', i === ei);
+        const ph = b.querySelector('.cplay');
+        if (i === ei && ticks[cur]){ ph.style.left = ticks[cur].style.left; ph.style.opacity = 1; } else ph.style.opacity = 0;
+      });
+      $('chrono-year').textContent = ev.display_date;
+      $('chrono-count').textContent = (events.indexOf(ev) + 1) + ' of ' + events.length + ' memories';
+      const sb = seqEls[ei]; if (sb && seqBox.scrollWidth > seqBox.clientWidth){ const l = sb.offsetLeft - (seqBox.clientWidth - sb.offsetWidth) / 2; seqBox.scrollTo({ left: l, behavior: 'smooth' }); }
+      const t = ticks[cur], sc = track.parentElement;
+      if (t && sc.scrollWidth > sc.clientWidth){ const r = t.getBoundingClientRect(), br = sc.getBoundingClientRect(); if (r.left < br.left + 40 || r.right > br.right - 40) sc.scrollBy({ left: r.left - br.left - br.width / 2, behavior: 'smooth' }); }
+    }
+    hooks.push(sync);
+  })();
 
   // ================= INIT =================
   buildIndex();
