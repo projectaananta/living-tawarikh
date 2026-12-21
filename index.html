@@ -11,8 +11,8 @@
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="preload" href="timeline-data.json?v=lt9" as="fetch" crossorigin>
-<link rel="stylesheet" href="timeline.css?v=lt9">
+<link rel="preload" href="timeline-data.json?v=lt10" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt10">
 </head>
 <body>
 <div class="frame">
@@ -275,7 +275,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt9');
+    const res = await fetch('timeline-data.json?v=lt10');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
