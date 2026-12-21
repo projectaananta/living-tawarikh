@@ -7,11 +7,12 @@
 <meta name="description" content="An interactive chronicle of Sikh history from Guru Nanak Sahib (1469) to the global diaspora (2026) — timeline, map, and biographical codex, synthesized from the SikhRI and Baaz News archives.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
 <!-- ASSET VERSION: bump this token in BOTH places below (the stylesheet href and
      the timeline-data.json fetch) whenever timeline.css or timeline-data.json
      changes, otherwise browsers keep serving the previously cached copy. -->
-<link rel="stylesheet" href="timeline.css?v=lt1">
+<link rel="preload" href="timeline-data.json?v=lt2" as="fetch" crossorigin>
+<link rel="stylesheet" href="timeline.css?v=lt2">
 </head>
 <body>
 <div class="frame">
@@ -144,7 +145,7 @@
   <!-- ============ LATEST VIEW ============ -->
   <section class="view" id="view-latest" aria-label="Latest from the sources">
     <div class="lt-bar">
-      <input id="lt-q" type="search" autocomplete="off" placeholder="Search every Baaz, SikhRI and Ramblings piece&hellip;" aria-label="Search the sources">
+      <input id="lt-q" type="search" autocomplete="off" placeholder="Search every Baaz, SikhRI and Ramblings and Liv Forum piece&hellip;" aria-label="Search the sources">
       <div class="lt-chips" id="lt-chips" role="group" aria-label="Filter by source"></div>
     </div>
     <p class="lt-meta" id="lt-meta"></p>
@@ -194,7 +195,7 @@
   <footer>
     <div>
       Built from the <a href="https://sikhri.org" target="_blank" rel="noopener">Sikh Research Institute</a> and
-      <a href="https://www.baaznews.org" target="_blank" rel="noopener">Baaz News</a> archives, plus <a href="https://ramblingsofasikh.substack.com" target="_blank" rel="noopener">Ramblings of a Sikh</a>.
+      <a href="https://www.baaznews.org" target="_blank" rel="noopener">Baaz News</a> archives, plus <a href="https://ramblingsofasikh.substack.com" target="_blank" rel="noopener">Ramblings of a Sikh</a> and <a href="https://livforum.org" target="_blank" rel="noopener">Liv Forum</a>.
       Timeline data model follows the <a href="https://timeline.knightlab.com" target="_blank" rel="noopener">Knightlab TimelineJS</a> JSON format.
     </div>
     <div class="f-links">
@@ -253,7 +254,7 @@
 
   let DATA;
   try {
-    const res = await fetch('timeline-data.json?v=lt1');
+    const res = await fetch('timeline-data.json?v=lt2');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
@@ -368,7 +369,7 @@
 
   // ================= MASTHEAD =================
   $('tl-title').textContent = 'Living Tawarikh';
-  $('tl-intro').textContent = 'Sikh history from Guru Nanak in 1469 to this week. Built from the archives of SikhRI, Baaz and Ramblings of a Sikh, with new writing from all three added every day.';
+  $('tl-intro').textContent = 'Sikh history from Guru Nanak in 1469 to this week. Built from the archives of SikhRI, Baaz, Ramblings of a Sikh and Liv Forum, with new writing from all four added every day.';
   document.title = "Living Tawarikh: " + DATA.title.text.headline;
 
   // ================= TAB SWITCHER =================
@@ -783,7 +784,7 @@
   async function buildLatest(){
     latestBuilt = true;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const NAMES = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh'};
+    const NAMES = {baaz:'Baaz', sikhri:'SikhRI', ramblings:'Ramblings of a Sikh', livforum:'Liv Forum'};
     let posts = [], meta = null;
     try { [posts, meta] = await Promise.all(['data/posts.json','data/meta.json'].map(u => fetch(u, {cache:'no-cache'}).then(r => r.ok ? r.json() : null))); } catch(_){}
     posts = posts || [];

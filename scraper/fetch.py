@@ -71,6 +71,26 @@ def sikhri_page(url):
             "subtitle": html.unescape(m.group(1)) if m else "", "date": date, "type": "article",
             "paid": False, "image": html.unescape(im.group(1)) if im else "", "tags": [tag] if tag and tag != "No items found." else [], "author": author, "_text": text}
 
+def livforum_page(url):
+    pg = get(url)
+    if not pg: return None
+    t = clean((re.search(r"<title>(.*?)</title>", pg, re.S) or [None, ""])[1])
+    t = re.sub(r"^Liv Forum\s*-\s*(Digest:\s*)?", "", t); t = re.sub(r"\s*\([A-Z][a-z]{2} \d{1,2}, \d{4}\)\s*$", "", t)
+    body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", pg, flags=re.S)
+    lines = [clean(l) for l in re.sub(r"<[^>]+>", "\n", body).splitlines()]
+    lines = [l for l in lines if l]
+    date, sub = "", ""
+    for i in range(len(lines) - 2):
+        if lines[i].isdigit() and lines[i+1] in MONTHS and lines[i+2].isdigit() and len(lines[i+2]) == 4:
+            date = "%s-%02d-%02d" % (lines[i+2], MONTHS.index(lines[i+1]) + 1, int(lines[i]))
+            sub = " ".join(lines[i+3:i+14]); sub = (sub[:220].rsplit(" ", 1)[0] + "...") if len(sub) > 220 else sub
+            break
+    im = re.search(r'content="([^"]+)" property="og:image"', pg) or re.search(r'property="og:image" content="([^"]+)"', pg)
+    kind = "digest" if "/digest/" in url else "post"
+    return {"source": "livforum", "source_name": "Liv Forum", "url": url, "title": t, "subtitle": sub[:300],
+            "date": date, "type": kind, "paid": False, "image": html.unescape(im.group(1)) if im else "",
+            "tags": ["Digest"] if kind == "digest" else [], "author": "", "_text": " ".join(lines)}
+
 YEAR = re.compile(r"\b(1[4-9]\d\d|20[0-2]\d)\b")
 
 def main():
@@ -92,6 +112,14 @@ def main():
         p = sikhri_page(u); time.sleep(1)
         if p:
             texts[u] = p.pop("_text"); posts[u] = p
+    lsm = get("https://livforum.org/sitemap.xml") or ""
+    lurls = sorted(set(re.findall(r"<loc>(https://livforum\.org/(?:digest|posts)/[^<]+)</loc>", lsm)))
+    lnew = [u for u in lurls if u not in old]
+    print("livforum", len(lurls), "new", len(lnew))
+    for u in lnew:
+        p = livforum_page(u); time.sleep(0.5)
+        if p and p["title"]:
+            texts[u] = p.pop("_text"); posts[u] = p
     review = json.loads((DATA / "review.json").read_text()) if (DATA / "review.json").exists() else []
     first_run = not old
     for u, p in posts.items():
@@ -103,7 +131,7 @@ def main():
     out = sorted(posts.values(), key=lambda p: (p.get("date") or "", p["url"]), reverse=True)
     pf.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     (DATA / "review.json").write_text(json.dumps(review, ensure_ascii=False, indent=1))
-    (DATA / "meta.json").write_text(json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "counts": {k: sum(1 for p in out if p["source"] == k) for k in ("baaz", "ramblings", "sikhri")}}, indent=1))
+    (DATA / "meta.json").write_text(json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "counts": {k: sum(1 for p in out if p["source"] == k) for k in ("baaz", "ramblings", "sikhri", "livforum")}}, indent=1))
     print("total", len(out), "review", len(review))
 
 if __name__ == "__main__":
