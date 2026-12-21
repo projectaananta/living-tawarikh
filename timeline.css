@@ -1397,3 +1397,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .slide .figure .imgwrap{aspect-ratio:3/2!important;max-height:480px;position:relative;isolation:isolate}
 .slide .figure .imgwrap::before{content:"";position:absolute;inset:-24px;z-index:-1;background:var(--bg,none) center/cover no-repeat;filter:blur(22px) brightness(.45) saturate(.8)}
 .slide .figure img{position:relative}
+
+/* no sideways spill */
+html,body{overflow-x:clip}
+.frame{max-width:100%;overflow-x:clip}
+.tabbar{overflow-x:auto;scrollbar-width:none}.tabbar::-webkit-scrollbar{display:none}
+.src-panel{right:0!important;left:auto!important;max-width:min(380px,calc(100vw - 24px))}
+@media (max-width:720px){
+  .chrome{flex-wrap:wrap;gap:8px}
+  .chrome-right{flex-wrap:wrap;gap:6px;max-width:100%}
+  .chrome-right a{padding:6px 8px;font-size:10px}
+}
